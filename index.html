@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Lift &amp; Ride</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+</head>
+<body>
+  <main>
+    <header>
+      <h1>Lift &amp; Ride</h1>
+      <div class="ctl">
+        <label for="start">Start</label>
+        <button class="step" id="prev" aria-label="Previous 36 days">‹</button>
+        <input type="date" id="start">
+        <button class="step" id="next" aria-label="Next 36 days">›</button>
+      </div>
+    </header>
+
+    <div id="grid"></div>
+
+    <footer>
+      <div class="lg">
+        <span><i class="r"></i>Ride</span>
+        <span><i class="l"></i>Lift</span>
+        <span>Tap a day to cycle: ride, lift, both, rest</span>
+      </div>
+      <span id="sum"></span>
+    </footer>
+    <p class="jump"><button id="today">Jump to current block</button></p>
+  </main>
+  <script type="module" src="/src/main.js"></script>
+</body>
+</html>

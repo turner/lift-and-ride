@@ -1,0 +1,169 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Lift &amp; Ride</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE: quiet, exact, useful — less but better.
+   IDEA: a Braun instrument face; a grid of 36 identical controls.
+   PICTURE: the 4 × 9 grid itself, filling the screen.
+   COLOUR and TYPE: warm grey housing, near-black ink, one Braun orange signal; Inter, four sizes.
+   LAYOUT: title and start-date control on one line, grid below, legend at the foot. */
+:root{color-scheme:light dark;
+  --bg:light-dark(#efeeea,#1b1b1a);--panel:light-dark(#f8f7f4,#242423);
+  --ink:light-dark(#1d1d1b,#ecebe7);--mute:light-dark(#8b8a85,#8d8c87);
+  --line:light-dark(#dcdad4,#353533);--orange:#e2571e;--lift:light-dark(#4f7f99,#7fa9bf)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Inter,"Helvetica Neue",Helvetica,Arial,sans-serif;overflow-x:clip;-webkit-font-smoothing:antialiased}
+main{max-width:1400px;margin:0 auto;padding:clamp(24px,5vw,64px) max(4vw,14px)}
+header{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:20px 32px;margin-bottom:clamp(24px,4vw,44px)}
+h1{margin:0;font-size:clamp(32px,5vw,44px);line-height:1.05;font-weight:600;letter-spacing:-.02em}
+.ctl{display:flex;align-items:center;gap:8px}
+.ctl label{font-size:13px;color:var(--mute);margin-right:4px}
+input[type=date]{font:inherit;font-size:16px;color:var(--ink);background:var(--panel);border:1px solid var(--line);border-radius:6px;height:44px;padding:0 12px}
+.step{width:44px;height:44px;border:1px solid var(--line);border-radius:50%;background:var(--panel);color:var(--ink);font:inherit;font-size:18px;line-height:1;cursor:pointer;display:grid;place-items:center}
+.step:hover{border-color:var(--mute)}
+:focus-visible{outline:2px solid var(--orange);outline-offset:2px}
+.row{display:grid;grid-template-columns:repeat(9,minmax(0,128px)) 64px;gap:8px;align-items:center;justify-content:center}
+.row{margin-bottom:8px}
+.tot{color:var(--mute);white-space:nowrap}
+.tot{font-size:13px;text-align:right;font-variant-numeric:tabular-nums}
+.d{aspect-ratio:1;border:1px solid var(--line);border-radius:10px;background:var(--panel);color:var(--ink);font:inherit;cursor:pointer;position:relative;padding:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;transition:border-color .15s}
+.d:hover{border-color:var(--mute)}
+.d .n{position:absolute;bottom:8px;left:10px;line-height:1;color:var(--mute);font-size:13px;font-weight:400;font-variant-numeric:tabular-nums}
+.d .m{position:absolute;top:8px;left:10px;font-size:13px;color:var(--mute);line-height:1}
+.d .k{display:flex;gap:7px;height:13px;align-items:center}
+.r{width:13px;height:13px;border-radius:50%;background:var(--orange)}
+.l{width:15px;height:13px;background:var(--lift);clip-path:polygon(50% 0,100% 100%,0 100%)}
+.cr{color:var(--orange)}.cl{color:var(--lift)}
+.d.today{border-color:var(--ink)}
+.d.today::after{content:"";position:absolute;top:9px;right:9px;width:6px;height:6px;border-radius:50%;background:var(--ink)}
+footer{display:flex;flex-wrap:wrap;justify-content:space-between;gap:12px 24px;margin-top:clamp(20px,3vw,32px);padding-top:16px;border-top:1px solid var(--line);font-size:13px;color:var(--mute)}
+.lg{display:flex;flex-wrap:wrap;gap:8px 20px;align-items:center}
+.lg i{display:inline-block;vertical-align:middle;margin-right:6px}
+#today{background:none;border:0;padding:0;font:inherit;color:var(--mute);text-decoration:underline;text-underline-offset:3px;cursor:pointer}
+@media(max-width:700px){
+  .row{grid-template-columns:repeat(9,minmax(0,1fr));gap:4px}
+  .tot{display:none}
+  .d{border-radius:6px;gap:4px}.d .n{font-size:13px;bottom:4px;left:5px}.d .m{display:none}
+  .r{width:8px;height:8px}.l{width:9px;height:8px}.d .k{gap:3px}
+  header{align-items:flex-start;flex-direction:column}
+}
+@media(prefers-reduced-motion:reduce){.d{transition:none}}
+</style>
+</head>
+<body>
+<main>
+  <header>
+    <h1>Lift &amp; Ride</h1>
+    <div class="ctl">
+      <label for="start">Start</label>
+      <button class="step" id="prev" aria-label="Previous 36 days">‹</button>
+      <input type="date" id="start">
+      <button class="step" id="next" aria-label="Next 36 days">›</button>
+    </div>
+  </header>
+    <div id="grid"></div>
+  <footer>
+    <div class="lg"><span><i class="r"></i>Ride</span><span><i class="l"></i>Lift</span><span>Tap a day to cycle: ride, lift, both, rest</span></div>
+    <span id="sum"></span>
+  </footer>
+  <p style="font-size:13px;color:var(--mute);margin:12px 0 0"><button id="today">Jump to current block</button></p>
+</main>
+<script>
+{
+const DEFAULT_START='2026-12-01', SPAN=36, STATES=['','r','l','rl'];
+const MON=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+const toD=s=>{const[y,m,d]=s.split('-').map(Number);return new Date(Date.UTC(y,m-1,d))};
+const iso=d=>d.toISOString().slice(0,10);
+const add=(s,n)=>{const d=toD(s);d.setUTCDate(d.getUTCDate()+n);return iso(d)};
+const now=new Date(),TODAY=iso(new Date(Date.UTC(now.getFullYear(),now.getMonth(),now.getDate())));
+const short=s=>{const d=toD(s);return MON[d.getUTCMonth()]+' '+d.getUTCDate()};
+
+let state={start:DEFAULT_START,log:{}};
+try{const s=JSON.parse(localStorage.getItem('liftride')||'null');if(s&&s.start)state=s}catch(e){}
+
+const grid=document.getElementById('grid'),start=document.getElementById('start'),sum=document.getElementById('sum');
+const marks=v=>(v.includes('r')?'<i class="r"></i>':'')+(v.includes('l')?'<i class="l"></i>':'');
+const label=v=>({'':'rest',r:'ride',l:'lift',rl:'ride and lift'})[v];
+
+function render(){
+  start.value=state.start;
+  let html='',R=0,L=0;
+  for(let c=0;c<4;c++){
+    const s0=add(state.start,c*9);let r=0,l=0,cells='';
+    for(let i=0;i<9;i++){
+      const day=add(s0,i),v=state.log[day]||'',d=toD(day);
+      if(v.includes('r'))r++; if(v.includes('l'))l++;
+      const showM=(c===0&&i===0)||d.getUTCDate()===1;
+      const cls=['d',day<TODAY?'past':'',day===TODAY?'today':''].join(' ');
+      cells+=`<button class="${cls}" data-day="${day}" aria-label="${short(day)}, ${label(v)}">`+
+        (showM?`<span class="m">${MON[d.getUTCMonth()]}</span>`:'')+
+        `<span class="n">${d.getUTCDate()}</span><span class="k">${marks(v)}</span></button>`;
+    }
+    R+=r;L+=l;
+    html+=`<div class="row">${cells}<div class="tot" aria-label="${r} rides, ${l} lifts"><span class="${r?'cr':''}">${r}</span> · <span class="${l?'cl':''}">${l}</span></div></div>`;
+  }
+  grid.innerHTML=html;
+  sum.innerHTML=`${short(state.start)} – ${short(add(state.start,SPAN-1))}, ${toD(add(state.start,SPAN-1)).getUTCFullYear()} · <span class="${R?'cr':''}">${R} rides</span> · <span class="${L?'cl':''}">${L} lifts</span>`;
+}
+
+let db=null,ref=null,timer=0;
+function save(){
+  try{localStorage.setItem('liftride',JSON.stringify(state))}catch(e){}
+  if(!ref)return;
+  clearTimeout(timer);
+  timer=setTimeout(()=>{ref.set({start:state.start,log:JSON.stringify(state.log)}).catch(()=>{})},700);
+}
+
+grid.addEventListener('click',e=>{
+  const b=e.target.closest('.d');if(!b)return;
+  const day=b.dataset.day,v=state.log[day]||'',nv=STATES[(STATES.indexOf(v)+1)%STATES.length];
+  if(nv)state.log[day]=nv;else delete state.log[day];
+  render();save();
+  const f=grid.querySelector(`[data-day="${day}"]`);if(f)f.focus();
+});
+start.addEventListener('change',()=>{if(/^\d{4}-\d{2}-\d{2}$/.test(start.value)){state.start=start.value;render();save()}});
+document.getElementById('prev').onclick=()=>{state.start=add(state.start,-SPAN);render();save()};
+document.getElementById('next').onclick=()=>{state.start=add(state.start,SPAN);render();save()};
+document.getElementById('today').onclick=()=>{
+  const diff=Math.floor((toD(TODAY)-toD(state.start))/864e5),k=Math.floor(diff/SPAN);
+  state.start=add(state.start,k*SPAN);render();save();
+};
+document.addEventListener('keydown',e=>{
+  if(e.target.tagName==='INPUT')return;
+  if(e.key==='ArrowLeft'&&e.altKey)document.getElementById('prev').click();
+  if(e.key==='ArrowRight'&&e.altKey)document.getElementById('next').click();
+});
+
+render();
+
+(async()=>{
+  try{
+    if(!window.claude||!claude.use)return;
+    const [d,u]=await Promise.all([claude.use('db'),claude.use('user')]);
+    if(!d||!u)return;
+    const id=await u.id();if(!id)return;
+    db=d;ref=db.collection('data/users/'+id).doc('main');
+    const res=await ref.get();
+    let data=res&&typeof res.data==='function'?res.data():res;
+    if(data&&data.data&&!data.start)data=data.data;
+    if(data&&data.start){
+      let log={};try{log=typeof data.log==='string'?JSON.parse(data.log):(data.log||{})}catch(e){}
+      state={start:String(data.start).slice(0,10),log};
+      if(!/^\d{4}-\d{2}-\d{2}$/.test(state.start))state.start=DEFAULT_START;
+      for(const k in state.log)if(!/^\d{4}-\d{2}-\d{2}$/.test(k)||!STATES.includes(state.log[k]))delete state.log[k];
+      try{localStorage.setItem('liftride',JSON.stringify(state))}catch(e){}
+      render();
+    }else if(Object.keys(state.log).length||state.start!==DEFAULT_START){save()}
+  }catch(e){}
+})();
+}
+</script>
+</body>
+</html>

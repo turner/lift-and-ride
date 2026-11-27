@@ -1,0 +1,103 @@
+@use "tokens" as *;
+
+.row {
+  display: grid;
+  grid-template-columns: repeat(9, minmax(0, 128px)) 64px;
+  gap: 8px;
+  align-items: center;
+  justify-content: center;
+  margin-bottom: 8px;
+
+  @include mobile {
+    grid-template-columns: repeat(9, minmax(0, 1fr));
+    gap: 4px;
+  }
+}
+
+.tot {
+  color: var(--mute);
+  white-space: nowrap;
+  font-size: $fs-small;
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+
+  @include mobile { display: none; }
+}
+
+// A single day cell
+.d {
+  aspect-ratio: 1;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: var(--panel);
+  color: var(--ink);
+  font: inherit;
+  cursor: pointer;
+  position: relative;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  transition: border-color 0.15s;
+
+  &:hover { border-color: var(--mute); }
+
+  // day number
+  .n {
+    position: absolute;
+    bottom: 8px;
+    left: 10px;
+    line-height: 1;
+    color: var(--mute);
+    font-size: $fs-small;
+    font-weight: 400;
+    font-variant-numeric: tabular-nums;
+  }
+
+  // month label
+  .m {
+    position: absolute;
+    top: 8px;
+    left: 10px;
+    font-size: $fs-small;
+    color: var(--mute);
+    line-height: 1;
+  }
+
+  // marks container
+  .k {
+    display: flex;
+    gap: 7px;
+    height: 13px;
+    align-items: center;
+  }
+
+  &.today {
+    border-color: var(--ink);
+
+    &::after {
+      content: "";
+      position: absolute;
+      top: 9px;
+      right: 9px;
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: var(--ink);
+    }
+  }
+
+  @include mobile {
+    border-radius: 6px;
+    gap: 4px;
+    .n { bottom: 4px; left: 5px; }
+    .m { display: none; }
+    .k { gap: 3px; }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    transition: none;
+  }
+}

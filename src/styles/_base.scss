@@ -1,0 +1,50 @@
+@use "tokens" as *;
+
+* {
+  box-sizing: border-box;
+  min-width: 0;
+}
+
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--ink);
+  font: 16px/1.5 $font-stack;
+  overflow-x: clip;
+  -webkit-font-smoothing: antialiased;
+}
+
+main {
+  max-width: 1400px;
+  margin: 0 auto;
+  padding: clamp(24px, 5vw, 64px) max(4vw, 14px);
+}
+
+:focus-visible {
+  outline: 2px solid var(--orange);
+  outline-offset: 2px;
+}
+
+// Signal colours for counts
+.cr { color: var(--orange); }
+.cl { color: var(--lift); }
+
+// Marks: ride = orange dot, lift = blue triangle
+.r {
+  width: 13px;
+  height: 13px;
+  border-radius: 50%;
+  background: var(--orange);
+}
+
+.l {
+  width: 15px;
+  height: 13px;
+  background: var(--lift);
+  clip-path: polygon(50% 0, 100% 100%, 0 100%);
+}
+
+@include mobile {
+  .r { width: 8px; height: 8px; }
+  .l { width: 9px; height: 8px; }
+}

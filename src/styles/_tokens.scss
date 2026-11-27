@@ -1,0 +1,27 @@
+// VOICE: quiet, exact, useful — less but better.
+// IDEA: a Braun instrument face; a grid of 36 identical controls.
+// PICTURE: the 4 × 9 grid itself, filling the screen.
+// COLOUR and TYPE: warm grey housing, near-black ink, one Braun orange signal; Inter, four sizes.
+// LAYOUT: title and start-date control on one line, grid below, legend at the foot.
+
+$bp-mobile: 700px;
+$font-stack: Inter, "Helvetica Neue", Helvetica, Arial, sans-serif;
+$fs-small: 13px;
+
+:root {
+  color-scheme: light dark;
+  --bg: light-dark(#efeeea, #1b1b1a);
+  --panel: light-dark(#f8f7f4, #242423);
+  --ink: light-dark(#1d1d1b, #ecebe7);
+  --mute: light-dark(#8b8a85, #8d8c87);
+  --line: light-dark(#dcdad4, #353533);
+  --orange: #e2571e;
+  --lift: light-dark(#4f7f99, #7fa9bf);
+}
+
+:root[data-theme="light"] { color-scheme: light; }
+:root[data-theme="dark"]  { color-scheme: dark; }
+
+@mixin mobile {
+  @media (max-width: $bp-mobile) { @content; }
+}
