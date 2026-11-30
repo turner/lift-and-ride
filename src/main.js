@@ -1,46 +1,66 @@
 import './styles/main.scss';
-import { TODAY, ISO_RE, add, toD } from './js/dates.js';
-import { state, save, connectRemote, SPAN, STATES } from './js/state.js';
+import { TODAY } from './js/dates.js';
+import { cycleMark, countMarks, exportLog, parseLog, replaceLog } from './js/state.js';
+import { step, goToToday } from './js/block.js';
 import { render } from './js/render.js';
 
-const grid = document.getElementById('grid');
-const start = document.getElementById('start');
-const prev = document.getElementById('prev');
-const next = document.getElementById('next');
+const $ = (id) => document.getElementById(id);
+const grid = $('grid');
+const prev = $('prev');
+const next = $('next');
+const file = $('file');
 
-const update = () => { render(); save(); };
+const say = (text) => { $('msg').textContent = text; };
+const reportSave = (saved, okText = '') =>
+  say(saved ? okText : 'Not saved: this browser is blocking storage or is out of space. Export to keep your marks.');
 
 // Tap a day to cycle: rest → ride → lift → both → rest
 grid.addEventListener('click', (e) => {
   const b = e.target.closest('.d');
   if (!b) return;
   const day = b.dataset.day;
-  const v = state.log[day] || '';
-  const nv = STATES[(STATES.indexOf(v) + 1) % STATES.length];
-  if (nv) state.log[day] = nv;
-  else delete state.log[day];
-  update();
+  reportSave(cycleMark(day));
+  render();
   grid.querySelector(`[data-day="${day}"]`)?.focus();
 });
 
-start.addEventListener('change', () => {
-  if (ISO_RE.test(start.value)) { state.start = start.value; update(); }
-});
-
-prev.onclick = () => { state.start = add(state.start, -SPAN); update(); };
-next.onclick = () => { state.start = add(state.start, SPAN); update(); };
-
-document.getElementById('today').onclick = () => {
-  const diff = Math.floor((toD(TODAY) - toD(state.start)) / 864e5);
-  state.start = add(state.start, Math.floor(diff / SPAN) * SPAN);
-  update();
-};
+prev.onclick = () => { step(-1); render(); };
+next.onclick = () => { step(1); render(); };
+$('today').onclick = () => { goToToday(); render(); };
 
 document.addEventListener('keydown', (e) => {
-  if (e.target.tagName === 'INPUT') return;
   if (e.key === 'ArrowLeft' && e.altKey) prev.click();
   if (e.key === 'ArrowRight' && e.altKey) next.click();
 });
 
+$('export').onclick = () => {
+  const url = URL.createObjectURL(new Blob([exportLog()], { type: 'application/json' }));
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = `lift-and-ride-${TODAY}.json`;
+  a.click();
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
+};
+
+$('import').onclick = () => file.click();
+
+file.addEventListener('change', async () => {
+  const f = file.files[0];
+  if (!f) return;
+  let log;
+  try {
+    log = parseLog(await f.text());
+  } catch (e) {
+    say('Import failed: that file isn’t a Lift & Ride export. Nothing was changed.');
+    return;
+  } finally {
+    file.value = ''; // so the same file can be chosen again
+  }
+  const n = Object.keys(log).length;
+  const question = `Replace your log (marked days: ${countMarks()}) with this file (marked days: ${n})?`;
+  if (!confirm(question)) return;
+  reportSave(replaceLog(log), `Imported. Marked days: ${n}.`);
+  render();
+});
+
 render();
-connectRemote(render);

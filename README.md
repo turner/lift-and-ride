@@ -1,6 +1,9 @@
 # Lift & Ride
 
-A 36-day (4 × 9) ride/lift tracker. Vite + Sass, no framework.
+A ride/lift log built on nine-day cycles, shown four at a time. Live at
+https://turner.github.io/lift-and-ride/.
+
+Vite + Sass, no framework.
 
 ```sh
 npm install
@@ -17,15 +20,26 @@ src/
   main.js               entry: imports styles, wires events
   js/
     dates.js            UTC ISO-date helpers
-    state.js            state, localStorage + Claude artifact storage
+    state.js            the log, saved in localStorage
+    block.js            which 36-day block is on screen
     render.js           grid + summary rendering
   styles/
     main.scss           imports the partials below
     _tokens.scss        colours, type, breakpoint mixin
     _base.scss          reset, body, marks
-    _header.scss        title + start-date control
+    _header.scss        title + block arrows
     _grid.scss          rows and day cells
-    _footer.scss        legend, summary, jump link
+    _footer.scss        legend, summary, actions
 ```
 
-`lift-and-ride.html` is the original single-file version, kept for reference.
+See `GLOSSARY.md` for terms and `docs/adr/` for decisions.
+
+## Deployment
+
+Every push to `main` is built and published to GitHub Pages by
+`.github/workflows/deploy.yml`. The `base` in `vite.config.js` must match the repo name.
+
+## Your data
+
+The log is stored only in the browser you use. Use **Export** to back it up, and
+**Import** to restore it or move it to another device. Import replaces the whole log.

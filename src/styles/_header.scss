@@ -26,23 +26,6 @@ h1 {
   display: flex;
   align-items: center;
   gap: 8px;
-
-  label {
-    font-size: $fs-small;
-    color: var(--mute);
-    margin-right: 4px;
-  }
-}
-
-input[type="date"] {
-  font: inherit;
-  font-size: 16px;
-  color: var(--ink);
-  background: var(--panel);
-  border: 1px solid var(--line);
-  border-radius: 6px;
-  height: 44px;
-  padding: 0 12px;
 }
 
 .step {

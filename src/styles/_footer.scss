@@ -26,13 +26,16 @@ footer {
   }
 }
 
-.jump {
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 20px;
   font-size: $fs-small;
   color: var(--mute);
   margin: 12px 0 0;
 }
 
-#today {
+.actions button {
   background: none;
   border: 0;
   padding: 0;
@@ -41,4 +44,9 @@ footer {
   text-decoration: underline;
   text-underline-offset: 3px;
   cursor: pointer;
+}
+
+#msg {
+  font-size: $fs-small;
+  margin: 12px 0 0;
 }
