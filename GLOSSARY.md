@@ -5,15 +5,11 @@ A personal training log that replaces the traditional one-week training cycle wi
 ## Language
 
 **Cycle**:
-Nine consecutive days, shown as one horizontal row. Its first and last days are simply the first and last cells of the row.
-_Avoid_: Week, row (when meaning the training unit)
-
-**Block**:
-The four consecutive cycles (36 days) shown together on screen.
-_Avoid_: Page, month, program
+Nine consecutive days: the unit of training. It replaces the seven-day week because an older athlete needs more recovery between sessions. Cycles follow one another without gaps or overlaps, so every day belongs to exactly one cycle. The nine days stay readable as one unit however they are laid out on screen.
+_Avoid_: Week, block, row (when meaning the training unit)
 
 **Mark**:
-A record of what was done on a day: ride, lift, or both. A mark is never a plan.
+A record of what was done on a day: a ride or a lift, never both. A mark is never a plan.
 _Avoid_: Entry, plan, state
 
 **Rest**:
@@ -21,5 +17,5 @@ A day with no mark.
 _Avoid_: Empty, blank, skipped
 
 **Log**:
-The complete collection of marks, across all blocks.
+The complete collection of marks, across all cycles.
 _Avoid_: State, data, history
