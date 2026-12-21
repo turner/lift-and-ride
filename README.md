@@ -1,6 +1,6 @@
 # Lift & Ride
 
-A ride/lift log built on nine-day cycles, shown four at a time. Live at
+A ride/lift log built on nine-day cycles, in one scrolling list, newest first. Live at
 https://turner.github.io/lift-and-ride/.
 
 Vite + Sass, no framework.
@@ -23,16 +23,16 @@ src/
   js/
     dates.js            UTC ISO-date helpers
     state.js            the log, saved in localStorage
-    block.js            which 36-day block is on screen
-    render.js           grid + summary rendering
+    cycles.js           which cycles are on screen
+    render.js           renders the list of cycles
   styles/
     main.scss           imports the partials below
     _tokens.scss        colours, type, breakpoint mixin
     _font.scss          Inter, bundled with the app
     _base.scss          reset, body, marks
-    _header.scss        title + block arrows
+    _header.scss        title
     _grid.scss          rows and day cells
-    _footer.scss        legend, summary, actions
+    _footer.scss        legend, actions
 test/
   app.js                loads the real page with a pinned date and seeded log
   setup.js              gives every test a fresh app

@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from 'vitest';
-import { STORAGE_KEY, day, icons, label, loadApp, message, press, savedLog } from './app.js';
+import { STORAGE_KEY, day, icons, label, loadApp, message, savedLog } from './app.js';
 
 describe('tapping a day', () => {
   it('steps a rest day to a ride and saves it', async () => {
@@ -68,19 +68,5 @@ describe('today', () => {
     await loadApp({ today: '2027-01-05' });
 
     expect(document.querySelector('#grid .today').dataset.day).toBe('2027-01-05');
-  });
-});
-
-describe('moving between blocks', () => {
-  it('shows the next 36 days on Alt+ArrowRight and comes back on Alt+ArrowLeft', async () => {
-    await loadApp({ today: '2026-12-20' });
-    expect(day('2027-01-06')).toBeNull();
-
-    press('ArrowRight', { altKey: true });
-    expect(day('2027-01-06')).not.toBeNull();
-    expect(day('2026-12-20')).toBeNull();
-
-    press('ArrowLeft', { altKey: true });
-    expect(label('2026-12-20')).toBe('Dec 20, rest');
   });
 });
