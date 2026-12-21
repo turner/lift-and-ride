@@ -7,7 +7,8 @@
     "dev": "vite",
     "build": "vite build",
     "preview": "vite preview",
-    "test": "vitest run"
+    "test": "vitest run",
+    "phone": "vite --host"
   },
   "devDependencies": {
     "happy-dom": "^21.0.4",

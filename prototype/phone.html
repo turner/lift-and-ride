@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<!-- PROTOTYPE for issue #3. Throwaway: not part of the app or its build. -->
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <title>PROTOTYPE · Lift &amp; Ride on a phone</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="./phone.scss">
+</head>
+<body>
+  <main>
+    <h1>Lift &amp; Ride</h1>
+    <div id="cycles"></div>
+  </main>
+
+  <dialog id="day" aria-labelledby="day-title">
+    <h2 id="day-title"></h2>
+    <div class="choices">
+      <button data-mark="r">Ride</button>
+      <button data-mark="l">Lift</button>
+      <button data-mark="">Rest</button>
+    </div>
+  </dialog>
+
+  <details id="controls" open>
+    <summary></summary>
+    <div id="presets"></div>
+    <div id="steppers"></div>
+  </details>
+  <script type="module" src="./phone.js"></script>
+</body>
+</html>

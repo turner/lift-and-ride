@@ -1,0 +1,132 @@
+// PROTOTYPE for issue #3. Throwaway.
+@use "../src/styles/tokens" as *;
+
+:root { --on-fill: light-dark(#fff, #1b1b1a); }
+
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--ink);
+  font: 16px/1.5 $font-stack;
+  -webkit-font-smoothing: antialiased;
+  -webkit-text-size-adjust: 100%;
+}
+body:has(dialog[open]) { overflow: hidden; }
+
+button {
+  font: inherit;
+  color: inherit;
+  padding: 0;
+  border: 1px solid var(--line);
+  background: var(--panel);
+  touch-action: manipulation; // no double-tap zoom
+  -webkit-tap-highlight-color: transparent;
+}
+:focus-visible { outline: 2px solid var(--orange); outline-offset: 2px; }
+
+// On a wider screen, preview a phone-width column
+main {
+  max-width: 430px;
+  margin: 0 auto;
+  padding: calc(16px + env(safe-area-inset-top)) var(--margin) 260px;
+}
+h1 { font-size: 20px; font-weight: 600; margin: 0 0 20px; }
+
+section { margin-bottom: 20px; }
+section h2 {
+  margin: 0 0 6px;
+  font-size: $fs-small;
+  font-weight: 500;
+  color: var(--mute);
+  font-variant-numeric: tabular-nums;
+}
+
+.cycle {
+  display: grid;
+  grid-template-columns: repeat(9, var(--size));
+  gap: var(--gap);
+
+  button {
+    height: var(--size);
+    border-radius: 6px;
+    font-size: 14px;
+    font-weight: 500;
+    font-variant-numeric: tabular-nums;
+  }
+  .ride, .lift { color: var(--on-fill); border-color: transparent; font-weight: 600; }
+  .ride { background: var(--orange); }
+  .lift { background: var(--lift); }
+  .today { box-shadow: 0 0 0 1px var(--bg), 0 0 0 3px var(--ink); }
+  :disabled { background: none; color: var(--mute); opacity: 0.55; }
+}
+
+// Day view: slides up from the bottom, and back down on close
+dialog {
+  position: fixed;
+  inset: auto 0 0;
+  width: 100%;
+  max-width: 430px;
+  margin: 0 auto;
+  padding: 20px 16px calc(20px + env(safe-area-inset-bottom));
+  border: 0;
+  border-radius: 16px 16px 0 0;
+  background: var(--panel);
+  color: var(--ink);
+  transform: translateY(100%);
+  transition: transform var(--slide) cubic-bezier(0.2, 0.8, 0.2, 1),
+    overlay var(--slide) allow-discrete, display var(--slide) allow-discrete;
+
+  &::backdrop {
+    background: rgb(0 0 0 / 0.4);
+    opacity: 0;
+    transition: opacity var(--slide), overlay var(--slide) allow-discrete, display var(--slide) allow-discrete;
+  }
+  &[open] { transform: none; }
+  &[open]::backdrop { opacity: 1; }
+  @starting-style {
+    &[open] { transform: translateY(100%); }
+    &[open]::backdrop { opacity: 0; }
+  }
+
+  h2 { margin: 0 0 16px; font-size: 18px; font-weight: 600; text-align: center; }
+}
+.choices {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 8px;
+
+  button { height: 56px; border-radius: 10px; font-weight: 500; }
+  [aria-pressed="true"] { background: var(--ink); color: var(--bg); border-color: var(--ink); }
+  [data-mark="r"][aria-pressed="true"] { background: var(--orange); color: var(--on-fill); border-color: transparent; }
+  [data-mark="l"][aria-pressed="true"] { background: var(--lift); color: var(--on-fill); border-color: transparent; }
+}
+
+// Prototype controls: deliberately unlike the design being judged
+#controls {
+  position: fixed;
+  inset: auto 0 0;
+  max-width: 430px;
+  margin: 0 auto;
+  padding: 10px 12px calc(10px + env(safe-area-inset-bottom));
+  background: #222;
+  color: #fff;
+  font: 12px/1.4 ui-monospace, Menlo, monospace;
+
+  button { background: #444; border-color: #666; border-radius: 4px; height: 34px; }
+  [aria-pressed="true"] { background: #fff; color: #000; }
+}
+#presets { display: flex; gap: 6px; margin: 10px 0; button { flex: 1; } }
+#steppers {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 6px 14px;
+
+  div { display: grid; grid-template-columns: 1fr 34px 36px 34px; align-items: center; }
+  output { text-align: center; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  dialog, dialog::backdrop { transition: none; }
+}
