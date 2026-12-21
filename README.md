@@ -10,6 +10,7 @@ npm install
 npm run dev      # dev server with hot reload
 npm run build    # production build → dist/
 npm run preview  # serve dist/ locally
+npm test         # whole-app tests (Vitest + happy-dom)
 ```
 
 ## Layout
@@ -30,6 +31,10 @@ src/
     _header.scss        title + block arrows
     _grid.scss          rows and day cells
     _footer.scss        legend, summary, actions
+test/
+  app.js                loads the real page with a pinned date and seeded log
+  setup.js              gives every test a fresh app
+  *.test.js             drive the page by clicks and files; no internal imports
 ```
 
 See `GLOSSARY.md` for terms and `docs/adr/` for decisions.

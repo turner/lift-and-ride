@@ -1,0 +1,96 @@
+// Loads the real page for a test, the way the athlete gets it: browser
+// storage and the clock are set first, because the app reads today once at
+// load. Tests drive the result only through the DOM and browser APIs.
+import { expect, vi } from 'vitest';
+import page from '../index.html?raw';
+
+const body = page.match(/<body>([\s\S]*)<\/body>/)[1].replace(/<script[\s\S]*?<\/script>/g, '');
+
+export const STORAGE_KEY = 'liftride';
+
+// The text of an export file, or of the saved log, holding `log`.
+export const exported = (log) => JSON.stringify({ version: 1, log });
+
+// Listeners the app put on `document`, which outlives each load.
+const documentListeners = [];
+
+// today: 'YYYY-MM-DD'. log: { day: mark }, saved before the app loads.
+export async function loadApp({ today, log }) {
+  unloadApp();
+  vi.useFakeTimers({ toFake: ['Date'] });
+  const [y, m, d] = today.split('-').map(Number);
+  vi.setSystemTime(new Date(y, m - 1, d, 12));
+
+  localStorage.clear();
+  if (log !== undefined) localStorage.setItem(STORAGE_KEY, exported(log));
+
+  document.body.innerHTML = body;
+  vi.resetModules();
+  const add = document.addEventListener;
+  document.addEventListener = function (...args) {
+    documentListeners.push(args);
+    return add.apply(this, args);
+  };
+  try {
+    await import('../src/main.js');
+  } finally {
+    document.addEventListener = add;
+  }
+}
+
+// Undoes loadApp, so the next test starts from a fresh app. Runs after every
+// test (see test/setup.js).
+export function unloadApp() {
+  for (const args of documentListeners.splice(0)) document.removeEventListener(...args);
+  vi.useRealTimers();
+  vi.restoreAllMocks();
+  vi.unstubAllGlobals();
+}
+
+export const savedLog = () => JSON.parse(localStorage.getItem(STORAGE_KEY))?.log;
+
+export const day = (iso) => document.querySelector(`#grid [data-day="${iso}"]`);
+// How a day is announced, e.g. "Dec 3, lift".
+export const label = (iso) => day(iso).getAttribute('aria-label');
+export const press = (key, init = {}) =>
+  document.dispatchEvent(new KeyboardEvent('keydown', { key, bubbles: true, ...init }));
+export const button = (name) =>
+  [...document.querySelectorAll('button')].find((b) => b.textContent.trim() === name);
+export const message = () => document.getElementById('msg').textContent;
+
+// Clicks Export and returns the file the browser was asked to download.
+export async function exportFile() {
+  let blob, name;
+  const create = vi.spyOn(URL, 'createObjectURL').mockImplementation((b) => { blob = b; return 'blob:export'; });
+  const click = vi.spyOn(HTMLAnchorElement.prototype, 'click').mockImplementation(function () { name = this.download; });
+  try {
+    button('Export').click();
+  } finally {
+    create.mockRestore();
+    click.mockRestore();
+  }
+  return { name, text: await blob.text() };
+}
+
+// Clicks Import and chooses a file holding `text`. The athlete's answer to the
+// confirmation is `answer`; returns the question asked, or null if none was.
+export async function importFile(text, { answer = true } = {}) {
+  let question = null;
+  vi.stubGlobal('confirm', (q) => { question = q; return answer; });
+  const input = document.querySelector('input[type=file]');
+  const click = vi.spyOn(input, 'click').mockImplementation(() => {});
+  try {
+    button('Import').click();
+    expect(click).toHaveBeenCalled();
+    Object.defineProperty(input, 'files', {
+      configurable: true,
+      value: [new File([text], 'lift-and-ride.json', { type: 'application/json' })],
+    });
+    input.dispatchEvent(new Event('change'));
+    await new Promise((r) => setTimeout(r, 0));
+  } finally {
+    click.mockRestore();
+    vi.unstubAllGlobals();
+  }
+  return question;
+}
