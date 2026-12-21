@@ -11,7 +11,6 @@ export default defineConfig({
     // The browser puts off that check for a few seconds, so a very short launch
     // can miss it. Calling registration.update() from the page doesn't help.
     VitePWA({
-      registerType: 'autoUpdate',
       injectRegister: 'script-defer',
       includeManifestIcons: false, // globPatterns already covers them
       workbox: {

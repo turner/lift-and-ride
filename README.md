@@ -48,8 +48,9 @@ Every push to `main` is built and published to GitHub Pages by
 
 ## Home Screen and offline
 
-On an iPhone, open the site in Safari and choose Share → Add to Home Screen. After one
-online visit the app opens and records marks with no network. `vite-plugin-pwa`
+On an iPhone, open the site in Safari and choose Share → Add to Home Screen, then open
+it once from the Home Screen while online. After that it opens and records marks with no
+network. `vite-plugin-pwa`
 (configured in `vite.config.js`) generates the manifest and the service worker at build
 time, so test offline behaviour with `npm run build && npm run preview`, not `npm run dev`.
 

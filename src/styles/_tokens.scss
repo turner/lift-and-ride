@@ -10,6 +10,8 @@ $fs-small: 13px;
 
 :root {
   color-scheme: light dark;
+  // --bg is repeated in index.html and vite.config.js, and --bg, --orange and
+  // --lift in public/icon.svg, none of which can read these.
   --bg: light-dark(#efeeea, #1b1b1a);
   --panel: light-dark(#f8f7f4, #242423);
   --ink: light-dark(#1d1d1b, #ecebe7);
