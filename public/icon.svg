@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+  <!-- The two marks: ride (dot) and lift (triangle). Kept inside the central
+       80% circle, so platforms can crop the corners. -->
+  <rect width="512" height="512" fill="#efeeea"/>
+  <circle cx="171" cy="256" r="70" fill="#e2571e"/>
+  <path d="M341 186 422 326H260Z" fill="#4f7f99"/>
+</svg>

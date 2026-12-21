@@ -17,6 +17,7 @@ npm test         # whole-app tests (Vitest + happy-dom)
 
 ```
 index.html              markup only; loads /src/main.js
+public/                 Home Screen icons; the PNGs are rendered from icon.svg
 src/
   main.js               entry: imports styles, wires events
   js/
@@ -27,6 +28,7 @@ src/
   styles/
     main.scss           imports the partials below
     _tokens.scss        colours, type, breakpoint mixin
+    _font.scss          Inter, bundled with the app
     _base.scss          reset, body, marks
     _header.scss        title + block arrows
     _grid.scss          rows and day cells
@@ -44,7 +46,20 @@ See `GLOSSARY.md` for terms and `docs/adr/` for decisions.
 Every push to `main` is built and published to GitHub Pages by
 `.github/workflows/deploy.yml`. The `base` in `vite.config.js` must match the repo name.
 
+## Home Screen and offline
+
+On an iPhone, open the site in Safari and choose Share → Add to Home Screen. After one
+online visit the app opens and records marks with no network. `vite-plugin-pwa`
+(configured in `vite.config.js`) generates the manifest and the service worker at build
+time, so test offline behaviour with `npm run build && npm run preview`, not `npm run dev`.
+
+After a deploy, open the app online and leave it open for a few seconds. It still shows the
+old version while it fetches the new one; the launch after that shows the new version.
+
 ## Your data
 
 The log is stored only in the browser you use. Use **Export** to back it up, and
 **Import** to restore it or move it to another device. Import replaces the whole log.
+
+The Home Screen app keeps its own log, separate from Safari's, and removing its icon erases
+that log. Export first.
