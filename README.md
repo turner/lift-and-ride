@@ -33,6 +33,7 @@ src/
     _footer.scss        legend, summary, actions
 test/
   app.js                loads the real page with a pinned date and seeded log
+  setup.js              gives every test a fresh app
   *.test.js             drive the page by clicks and files; no internal imports
 ```
 

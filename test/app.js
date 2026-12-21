@@ -8,25 +8,52 @@ const body = page.match(/<body>([\s\S]*)<\/body>/)[1].replace(/<script[\s\S]*?<\
 
 export const STORAGE_KEY = 'liftride';
 
-// today: 'YYYY-MM-DD'. log: { day: mark } saved before load, or a raw string.
-export async function loadApp({ today, log } = {}) {
+// The text of an export file, or of the saved log, holding `log`.
+export const exported = (log) => JSON.stringify({ version: 1, log });
+
+// Listeners the app put on `document`, which outlives each load.
+const documentListeners = [];
+
+// today: 'YYYY-MM-DD'. log: { day: mark }, saved before the app loads.
+export async function loadApp({ today, log }) {
+  unloadApp();
   vi.useFakeTimers({ toFake: ['Date'] });
   const [y, m, d] = today.split('-').map(Number);
   vi.setSystemTime(new Date(y, m - 1, d, 12));
 
   localStorage.clear();
-  if (log !== undefined) {
-    localStorage.setItem(STORAGE_KEY, typeof log === 'string' ? log : JSON.stringify({ version: 1, log }));
-  }
+  if (log !== undefined) localStorage.setItem(STORAGE_KEY, exported(log));
 
   document.body.innerHTML = body;
   vi.resetModules();
-  await import('../src/main.js');
+  const add = document.addEventListener;
+  document.addEventListener = function (...args) {
+    documentListeners.push(args);
+    return add.apply(this, args);
+  };
+  try {
+    await import('../src/main.js');
+  } finally {
+    document.addEventListener = add;
+  }
+}
+
+// Undoes loadApp, so the next test starts from a fresh app. Runs after every
+// test (see test/setup.js).
+export function unloadApp() {
+  for (const args of documentListeners.splice(0)) document.removeEventListener(...args);
+  vi.useRealTimers();
+  vi.restoreAllMocks();
+  vi.unstubAllGlobals();
 }
 
 export const savedLog = () => JSON.parse(localStorage.getItem(STORAGE_KEY))?.log;
 
 export const day = (iso) => document.querySelector(`#grid [data-day="${iso}"]`);
+// How a day is announced, e.g. "Dec 3, lift".
+export const label = (iso) => day(iso).getAttribute('aria-label');
+export const press = (key, init = {}) =>
+  document.dispatchEvent(new KeyboardEvent('keydown', { key, bubbles: true, ...init }));
 export const button = (name) =>
   [...document.querySelectorAll('button')].find((b) => b.textContent.trim() === name);
 export const message = () => document.getElementById('msg').textContent;

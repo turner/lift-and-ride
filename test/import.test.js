@@ -1,9 +1,5 @@
-import { afterEach, describe, expect, it, vi } from 'vitest';
-import { day, importFile, loadApp, message, savedLog } from './app.js';
-
-afterEach(() => vi.useRealTimers());
-
-const exported = (log) => JSON.stringify({ version: 1, log });
+import { describe, expect, it } from 'vitest';
+import { exported, importFile, label, loadApp, message, savedLog } from './app.js';
 
 describe('import', () => {
   it('asks before replacing the log, counting marked days on each side', async () => {
@@ -20,8 +16,8 @@ describe('import', () => {
     await importFile(exported({ '2026-12-02': 'l', '2026-12-03': 'r' }));
 
     expect(savedLog()).toEqual({ '2026-12-02': 'l', '2026-12-03': 'r' });
-    expect(day('2026-12-01').getAttribute('aria-label')).toBe('Dec 1, rest');
-    expect(day('2026-12-02').getAttribute('aria-label')).toBe('Dec 2, lift');
+    expect(label('2026-12-01')).toBe('Dec 1, rest');
+    expect(label('2026-12-02')).toBe('Dec 2, lift');
     expect(message()).toBe('Imported. Marked days: 2.');
   });
 
@@ -31,7 +27,7 @@ describe('import', () => {
     await importFile(exported({ '2026-12-02': 'l' }), { answer: false });
 
     expect(savedLog()).toEqual({ '2026-12-01': 'r' });
-    expect(day('2026-12-01').getAttribute('aria-label')).toBe('Dec 1, ride');
+    expect(label('2026-12-01')).toBe('Dec 1, ride');
   });
 
   it('accepts the original { start, log } export shape', async () => {
@@ -56,6 +52,6 @@ describe('import', () => {
     expect(question).toBeNull();
     expect(message()).toBe('Import failed: that file isn’t a Lift & Ride export. Nothing was changed.');
     expect(savedLog()).toEqual({ '2026-12-01': 'r' });
-    expect(day('2026-12-01').getAttribute('aria-label')).toBe('Dec 1, ride');
+    expect(label('2026-12-01')).toBe('Dec 1, ride');
   });
 });

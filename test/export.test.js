@@ -1,7 +1,5 @@
-import { afterEach, describe, expect, it, vi } from 'vitest';
+import { describe, expect, it } from 'vitest';
 import { exportFile, loadApp } from './app.js';
-
-afterEach(() => vi.useRealTimers());
 
 describe('export', () => {
   it('downloads the whole log in a file named with today’s date', async () => {
