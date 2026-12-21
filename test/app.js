@@ -54,8 +54,13 @@ export const day = (iso) => document.querySelector(`#grid [data-day="${iso}"]`);
 export const label = (iso) => day(iso).getAttribute('aria-label');
 // The icons drawn on a day: 'r' for a ride, 'l' for a lift.
 export const icons = (iso) => [...day(iso).querySelectorAll('i')].map((i) => i.className);
-export const press = (key, init = {}) =>
-  document.dispatchEvent(new KeyboardEvent('keydown', { key, bubbles: true, ...init }));
+// The cycles on screen, top to bottom, each as the list of its days.
+export const cycles = () =>
+  [...document.querySelectorAll('#grid .row')].map((row) =>
+    [...row.querySelectorAll('[data-day]')].map((d) => d.dataset.day));
+// Each cycle's totals, top to bottom, as announced, e.g. "2 rides, 3 lifts".
+export const totals = () =>
+  [...document.querySelectorAll('#grid .tot')].map((t) => t.getAttribute('aria-label'));
 export const button = (name) =>
   [...document.querySelectorAll('button')].find((b) => b.textContent.trim() === name);
 export const message = () => document.getElementById('msg').textContent;

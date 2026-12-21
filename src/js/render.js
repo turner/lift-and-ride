@@ -1,23 +1,21 @@
-// Renders the 4 × 9 grid and the footer summary from the log.
+// Renders the list of cycles, one row each, from the log.
 import { MON, TODAY, add, toD, short } from './dates.js';
 import { markOn } from './state.js';
-import { blockStart, CYCLE, CYCLES, SPAN } from './block.js';
+import { CYCLE, cycleStarts } from './cycles.js';
 
 const grid = document.getElementById('grid');
-const sum = document.getElementById('sum');
 
 const icon = (v) => (v ? `<i class="${v}"></i>` : '');
 const label = (v) => ({ '': 'rest', r: 'ride', l: 'lift' })[v];
 
 export function render() {
-  let html = '', R = 0, L = 0;
+  let html = '';
 
-  for (let c = 0; c < CYCLES; c++) {
-    const s0 = add(blockStart, c * CYCLE);
+  cycleStarts().forEach((start, c) => {
     let r = 0, l = 0, cells = '';
 
     for (let i = 0; i < CYCLE; i++) {
-      const day = add(s0, i), v = markOn(day), d = toD(day);
+      const day = add(start, i), v = markOn(day), d = toD(day);
       if (v === 'r') r++;
       if (v === 'l') l++;
       const showM = (c === 0 && i === 0) || d.getUTCDate() === 1;
@@ -28,13 +26,9 @@ export function render() {
         `<span class="n">${d.getUTCDate()}</span><span class="k">${icon(v)}</span></button>`;
     }
 
-    R += r; L += l;
     html += `<div class="row">${cells}<div class="tot" aria-label="${r} rides, ${l} lifts">` +
       `<span class="${r ? 'cr' : ''}">${r}</span> · <span class="${l ? 'cl' : ''}">${l}</span></div></div>`;
-  }
+  });
 
   grid.innerHTML = html;
-  const end = add(blockStart, SPAN - 1);
-  sum.innerHTML = `${short(blockStart)} – ${short(end)}, ${toD(end).getUTCFullYear()} · ` +
-    `<span class="${R ? 'cr' : ''}">${R} rides</span> · <span class="${L ? 'cl' : ''}">${L} lifts</span>`;
 }
