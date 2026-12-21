@@ -53,7 +53,7 @@ export const markOn = (day) => log[day] || '';
 export const countMarks = () => Object.keys(log).length;
 
 // The first marked day, or undefined if the log is empty.
-export const earliestMark = () => Object.keys(log).sort()[0];
+export const earliestMarkedDay = () => Object.keys(log).sort()[0];
 
 export function cycleMark(day) {
   const next = MARKS[(MARKS.indexOf(markOn(day)) + 1) % MARKS.length];

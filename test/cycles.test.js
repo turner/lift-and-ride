@@ -30,6 +30,12 @@ describe('the list of cycles', () => {
 
     expect(firstDays()).toEqual(['2026-12-01']);
   });
+
+  it('still shows the cycle holding today when today is before 1 Dec 2026', async () => {
+    await loadApp({ today: '2026-11-25' });
+
+    expect(firstDays()).toEqual(['2026-11-22']);
+  });
 });
 
 describe('a cycle', () => {
