@@ -58,7 +58,8 @@ section h2 {
   .ride, .lift { color: var(--on-fill); border-color: transparent; font-weight: 600; }
   .ride { background: var(--orange); }
   .lift { background: var(--lift); }
-  .today { box-shadow: 0 0 0 1px var(--bg), 0 0 0 3px var(--ink); }
+  // Drawn inside the square, so narrow gaps and margins can't clip it
+  .today { border: 2px solid var(--ink); box-shadow: inset 0 0 0 1px var(--bg); }
   :disabled { background: none; color: var(--mute); opacity: 0.55; }
 }
 
@@ -75,22 +76,23 @@ dialog {
   background: var(--panel);
   color: var(--ink);
   transform: translateY(100%);
-  transition: transform var(--slide) cubic-bezier(0.2, 0.8, 0.2, 1),
-    overlay var(--slide) allow-discrete, display var(--slide) allow-discrete;
+  transition: transform var(--slide) cubic-bezier(0.2, 0.8, 0.2, 1);
 
   &::backdrop {
     background: rgb(0 0 0 / 0.4);
     opacity: 0;
-    transition: opacity var(--slide), overlay var(--slide) allow-discrete, display var(--slide) allow-discrete;
+    transition: opacity var(--slide);
   }
   &[open] { transform: none; }
   &[open]::backdrop { opacity: 1; }
+  &[open].closing { transform: translateY(100%); }
+  &[open].closing::backdrop { opacity: 0; }
   @starting-style {
     &[open] { transform: translateY(100%); }
     &[open]::backdrop { opacity: 0; }
   }
 
-  h2 { margin: 0 0 16px; font-size: 18px; font-weight: 600; text-align: center; }
+  h2 { margin: 0 0 16px; font-size: 18px; font-weight: 600; text-align: center; outline: none; }
 }
 .choices {
   display: grid;

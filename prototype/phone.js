@@ -55,7 +55,18 @@ $('cycles').addEventListener('click', (e) => {
   }
   $('day').showModal();
 });
+// Slide down first, then close: Safari can't keep a closed dialog on top while it animates.
+function closeDay() {
+  const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  $('day').classList.add('closing');
+  setTimeout(() => {
+    $('day').close();
+    $('day').classList.remove('closing');
+  }, still ? 0 : s.slide);
+}
+$('day').addEventListener('cancel', (e) => { e.preventDefault(); closeDay(); });
 $('day').addEventListener('click', (e) => {
+  if ($('day').classList.contains('closing')) return;
   const choice = e.target.closest('[data-mark]');
   if (choice) {
     if (choice.dataset.mark) log[opened] = choice.dataset.mark;
@@ -63,7 +74,7 @@ $('day').addEventListener('click', (e) => {
     render();
   }
   // The panel's padding is part of the dialog, so tell it from the backdrop by position.
-  if (choice || e.clientY < $('day').getBoundingClientRect().top) $('day').close();
+  if (choice || e.clientY < $('day').getBoundingClientRect().top) closeDay();
 });
 
 // --- Controls -------------------------------------------------------------
