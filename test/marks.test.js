@@ -1,0 +1,68 @@
+import { afterEach, describe, expect, it, vi } from 'vitest';
+import { day, loadApp, message, savedLog } from './app.js';
+
+afterEach(() => {
+  vi.useRealTimers();
+  vi.restoreAllMocks();
+});
+
+describe('tapping a day', () => {
+  it('steps a rest day to a ride and saves it', async () => {
+    await loadApp({ today: '2026-12-20' });
+
+    day('2026-12-18').click();
+
+    expect(day('2026-12-18').getAttribute('aria-label')).toBe('Dec 18, ride');
+    expect(savedLog()).toEqual({ '2026-12-18': 'r' });
+  });
+});
+
+describe('the saved log', () => {
+  it('is shown when the app loads', async () => {
+    await loadApp({ today: '2026-12-20', log: { '2026-12-03': 'l' } });
+
+    expect(day('2026-12-03').getAttribute('aria-label')).toBe('Dec 3, lift');
+  });
+
+  it('steps a marked day on through lift, ride and lift, and back to rest', async () => {
+    await loadApp({ today: '2026-12-20', log: { '2026-12-03': 'r', '2026-12-04': 'l' } });
+
+    day('2026-12-03').click();
+    expect(day('2026-12-03').getAttribute('aria-label')).toBe('Dec 3, lift');
+    expect(savedLog()).toEqual({ '2026-12-03': 'l', '2026-12-04': 'l' });
+
+    day('2026-12-03').click();
+    expect(day('2026-12-03').getAttribute('aria-label')).toBe('Dec 3, ride and lift');
+    expect(savedLog()).toEqual({ '2026-12-03': 'rl', '2026-12-04': 'l' });
+
+    day('2026-12-03').click();
+    expect(day('2026-12-03').getAttribute('aria-label')).toBe('Dec 3, rest');
+    expect(savedLog()).toEqual({ '2026-12-04': 'l' });
+  });
+
+  it('starts empty in a fresh app, whatever an earlier test did', async () => {
+    await loadApp({ today: '2026-12-20' });
+
+    expect(day('2026-12-18').getAttribute('aria-label')).toBe('Dec 18, rest');
+    expect(localStorage.getItem('liftride')).toBeNull();
+  });
+});
+
+describe('a save the browser refuses', () => {
+  it('is reported, so the athlete knows to export', async () => {
+    await loadApp({ today: '2026-12-20' });
+    vi.spyOn(localStorage, 'setItem').mockImplementation(() => { throw new Error('QuotaExceededError'); });
+
+    day('2026-12-18').click();
+
+    expect(message()).toBe('Not saved: this browser is blocking storage or is out of space. Export to keep your marks.');
+  });
+});
+
+describe('today', () => {
+  it('is the pinned date', async () => {
+    await loadApp({ today: '2027-01-05' });
+
+    expect(document.querySelector('#grid .today').dataset.day).toBe('2027-01-05');
+  });
+});
