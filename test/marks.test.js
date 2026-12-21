@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from 'vitest';
-import { STORAGE_KEY, day, label, loadApp, message, press, savedLog } from './app.js';
+import { STORAGE_KEY, day, icons, label, loadApp, message, press, savedLog } from './app.js';
 
 describe('tapping a day', () => {
   it('steps a rest day to a ride and saves it', async () => {
@@ -8,6 +8,7 @@ describe('tapping a day', () => {
     day('2026-12-18').click();
 
     expect(label('2026-12-18')).toBe('Dec 18, ride');
+    expect(icons('2026-12-18')).toEqual(['r']);
     expect(savedLog()).toEqual({ '2026-12-18': 'r' });
   });
 });
@@ -34,10 +35,12 @@ describe('the saved log', () => {
 
     day('2026-12-03').click();
     expect(label('2026-12-03')).toBe('Dec 3, lift');
+    expect(icons('2026-12-03')).toEqual(['l']);
     expect(savedLog()).toEqual({ '2026-12-03': 'l', '2026-12-04': 'l' });
 
     day('2026-12-03').click();
     expect(label('2026-12-03')).toBe('Dec 3, rest');
+    expect(icons('2026-12-03')).toEqual([]);
     expect(savedLog()).toEqual({ '2026-12-04': 'l' });
   });
 
