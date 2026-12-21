@@ -12,6 +12,16 @@ describe('tapping a day', () => {
   });
 });
 
+describe('the legend', () => {
+  it('names a ride and a lift, and says what tapping a day does', async () => {
+    await loadApp({ today: '2026-12-20' });
+
+    const items = [...document.querySelectorAll('footer .lg span')].map((s) => s.textContent);
+
+    expect(items).toEqual(['Ride', 'Lift', 'Tap a day to cycle: ride, lift, rest']);
+  });
+});
+
 describe('the saved log', () => {
   it('is shown when the app loads', async () => {
     await loadApp({ today: '2026-12-20', log: { '2026-12-03': 'l' } });
@@ -19,16 +29,12 @@ describe('the saved log', () => {
     expect(label('2026-12-03')).toBe('Dec 3, lift');
   });
 
-  it('steps a marked day on through lift, ride and lift, and back to rest', async () => {
+  it('steps a marked day on through lift and back to rest', async () => {
     await loadApp({ today: '2026-12-20', log: { '2026-12-03': 'r', '2026-12-04': 'l' } });
 
     day('2026-12-03').click();
     expect(label('2026-12-03')).toBe('Dec 3, lift');
     expect(savedLog()).toEqual({ '2026-12-03': 'l', '2026-12-04': 'l' });
-
-    day('2026-12-03').click();
-    expect(label('2026-12-03')).toBe('Dec 3, ride and lift');
-    expect(savedLog()).toEqual({ '2026-12-03': 'rl', '2026-12-04': 'l' });
 
     day('2026-12-03').click();
     expect(label('2026-12-03')).toBe('Dec 3, rest');

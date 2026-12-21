@@ -1,7 +1,7 @@
 // The log (day → mark) and its persistence. See docs/adr/0001.
 import { isDay } from './dates.js';
 
-export const MARKS = ['', 'r', 'l', 'rl'];
+export const MARKS = ['', 'r', 'l'];
 
 const LS_KEY = 'liftride';
 const VERSION = 1;

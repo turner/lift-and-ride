@@ -66,10 +66,9 @@
     line-height: 1;
   }
 
-  // marks container
+  // mark container
   .k {
     display: flex;
-    gap: 7px;
     height: 13px;
     align-items: center;
   }
@@ -94,7 +93,6 @@
     gap: 4px;
     .n { bottom: 4px; left: 5px; }
     .m { display: none; }
-    .k { gap: 3px; }
   }
 
   @media (prefers-reduced-motion: reduce) {
