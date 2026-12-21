@@ -52,6 +52,8 @@ export const savedLog = () => JSON.parse(localStorage.getItem(STORAGE_KEY))?.log
 export const day = (iso) => document.querySelector(`#grid [data-day="${iso}"]`);
 // How a day is announced, e.g. "Dec 3, lift".
 export const label = (iso) => day(iso).getAttribute('aria-label');
+// The icons drawn on a day: 'r' for a ride, 'l' for a lift.
+export const icons = (iso) => [...day(iso).querySelectorAll('i')].map((i) => i.className);
 export const press = (key, init = {}) =>
   document.dispatchEvent(new KeyboardEvent('keydown', { key, bubbles: true, ...init }));
 export const button = (name) =>

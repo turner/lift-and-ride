@@ -14,7 +14,7 @@ const say = (text) => { $('msg').textContent = text; };
 const reportSave = (saved, okText = '') =>
   say(saved ? okText : 'Not saved: this browser is blocking storage or is out of space. Export to keep your marks.');
 
-// Tap a day to cycle: rest → ride → lift → both → rest
+// Tap a day to cycle: rest → ride → lift → rest
 grid.addEventListener('click', (e) => {
   const b = e.target.closest('.d');
   if (!b) return;

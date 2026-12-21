@@ -6,8 +6,8 @@ import { blockStart, CYCLE, CYCLES, SPAN } from './block.js';
 const grid = document.getElementById('grid');
 const sum = document.getElementById('sum');
 
-const marks = (v) => (v.includes('r') ? '<i class="r"></i>' : '') + (v.includes('l') ? '<i class="l"></i>' : '');
-const label = (v) => ({ '': 'rest', r: 'ride', l: 'lift', rl: 'ride and lift' })[v];
+const icon = (v) => (v ? `<i class="${v}"></i>` : '');
+const label = (v) => ({ '': 'rest', r: 'ride', l: 'lift' })[v];
 
 export function render() {
   let html = '', R = 0, L = 0;
@@ -18,14 +18,14 @@ export function render() {
 
     for (let i = 0; i < CYCLE; i++) {
       const day = add(s0, i), v = markOn(day), d = toD(day);
-      if (v.includes('r')) r++;
-      if (v.includes('l')) l++;
+      if (v === 'r') r++;
+      if (v === 'l') l++;
       const showM = (c === 0 && i === 0) || d.getUTCDate() === 1;
       const cls = ['d', day < TODAY ? 'past' : '', day === TODAY ? 'today' : ''].join(' ');
       cells +=
         `<button class="${cls}" data-day="${day}" aria-label="${short(day)}, ${label(v)}">` +
         (showM ? `<span class="m">${MON[d.getUTCMonth()]}</span>` : '') +
-        `<span class="n">${d.getUTCDate()}</span><span class="k">${marks(v)}</span></button>`;
+        `<span class="n">${d.getUTCDate()}</span><span class="k">${icon(v)}</span></button>`;
     }
 
     R += r; L += l;

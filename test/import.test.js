@@ -42,6 +42,7 @@ describe('import', () => {
     ['not JSON', 'hello'],
     ['JSON without a log', '{"marks":{}}'],
     ['a log with an unknown mark', exported({ '2026-12-02': 'x' })],
+    ['a log with a day marked both ride and lift', exported({ '2026-12-02': 'r', '2026-12-03': 'rl' })],
     ['a log with a day that does not exist', exported({ '2026-02-30': 'r' })],
     ['an export from a newer version', JSON.stringify({ version: 2, log: { '2026-12-02': 'r' } })],
   ])('rejects %s without asking or changing anything', async (_, text) => {
