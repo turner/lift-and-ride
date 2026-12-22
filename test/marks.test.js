@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from 'vitest';
-import { STORAGE_KEY, choose, day, dayView, colour, icons, iconsIn, label, loadApp, message, savedLog } from './app.js';
+import { STORAGE_KEY, choose, day, dayView, colour, icons, label, loadApp, message, savedLog } from './app.js';
 
 describe('choosing a mark', () => {
   it.each([
@@ -46,25 +46,6 @@ describe('choosing a mark', () => {
 
     expect(dayView()).toBeNull();
     expect(savedLog()).toEqual({ '2026-12-03': 'r' });
-  });
-});
-
-describe('the legend', () => {
-  it('shows the wheel for a ride and the arm for a lift', async () => {
-    await loadApp({ today: '2026-12-20' });
-
-    const [ride, lift] = document.querySelectorAll('footer .lg span');
-
-    expect(iconsIn(ride)).toEqual(['wheel']);
-    expect(iconsIn(lift)).toEqual(['arm']);
-  });
-
-  it('names a ride and a lift, and says what tapping a day does', async () => {
-    await loadApp({ today: '2026-12-20' });
-
-    const items = [...document.querySelectorAll('footer .lg span')].map((s) => s.textContent);
-
-    expect(items).toEqual(['Ride', 'Lift', 'Tap a day to open it']);
   });
 });
 

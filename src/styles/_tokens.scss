@@ -2,11 +2,22 @@
 // IDEA: a Braun instrument face; a grid of identical controls.
 // PICTURE: the cycles themselves, nine days to a row, scrolling back in time.
 // COLOUR and TYPE: warm grey housing, near-black ink, one Braun orange signal; Inter, four sizes.
-// LAYOUT: title, newest cycle below it, earlier ones after, legend at the foot.
+// LAYOUT: newest cycle first, earlier ones after; a pinned title strip holds the menu,
+// or on a phone a button floating over the list.
 
 $bp-mobile: 700px; // repeated in day-view.js
 $font-stack: Inter, "Helvetica Neue", Helvetica, Arial, sans-serif;
 $fs-small: 13px;
+
+$page: 1400px; // the widest the page's contents get
+$margin: max(4vw, 14px, env(safe-area-inset-right)); // at either side of them
+// From the window's edge to those contents. Only for full-width and fixed elements.
+$gutter: calc(max(0px, (100% - #{$page}) / 2) + #{$margin});
+$strip-pad: 10px; // above and below the title strip's contents
+
+$touch: 44px; // the smallest touch target iOS recommends
+$float-bottom: max(20px, env(safe-area-inset-bottom)); // clear of the home indicator
+$float-shadow: 0 4px 20px rgb(0 0 0 / 0.18);
 
 :root {
   color-scheme: light dark;
@@ -27,4 +38,11 @@ $fs-small: 13px;
 
 @mixin mobile {
   @media (max-width: $bp-mobile) { @content; }
+}
+
+// Lets the list show through, blurred, as iOS controls do
+@mixin translucent {
+  background: color-mix(in srgb, var(--panel) 72%, transparent);
+  -webkit-backdrop-filter: blur(20px) saturate(180%);
+  backdrop-filter: blur(20px) saturate(180%);
 }

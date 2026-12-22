@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
   <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
   <title>Lift &amp; Ride</title>
   <meta name="theme-color" content="#efeeea" media="(prefers-color-scheme: light)">
   <meta name="theme-color" content="#1b1b1a" media="(prefers-color-scheme: dark)">
@@ -31,27 +31,35 @@
     </symbol>
   </svg>
 
+  <!-- Pinned to the top. On narrow screens it shows only a message, if there is one,
+       and the menu button floats at the bottom right instead. -->
+  <header>
+    <h1><button id="to-today" title="Back to today">Lift &amp; Ride</button></h1>
+    <button id="menu-button" aria-label="Menu" aria-haspopup="dialog">
+      <svg width="20" height="20" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true">
+        <circle cx="3" cy="10" r="1.8"/><circle cx="10" cy="10" r="1.8"/><circle cx="17" cy="10" r="1.8"/>
+      </svg>
+    </button>
+    <p id="msg" role="status"></p>
+  </header>
+
   <main>
-    <header>
-      <h1>Lift &amp; Ride</h1>
-    </header>
-
     <div id="grid"></div>
+    <input type="file" id="file" accept=".json,application/json" hidden>
+  </main>
 
-    <footer>
-      <div class="lg">
+  <dialog id="menu" aria-label="Menu">
+    <div class="panel" tabindex="-1">
+      <button id="export">Export</button>
+      <button id="import">Import</button>
+      <p id="last-export"></p>
+      <p class="legend">
         <span><i class="r"><svg class="icon" aria-hidden="true"><use href="#wheel"/></svg></i>Ride</span>
         <span><i class="l"><svg class="icon" aria-hidden="true"><use href="#arm"/></svg></i>Lift</span>
         <span>Tap a day to open it</span>
-      </div>
-    </footer>
-    <p class="actions">
-      <button id="export">Export</button>
-      <button id="import">Import</button>
-      <input type="file" id="file" accept=".json,application/json" hidden>
-    </p>
-    <p id="msg" role="status"></p>
-  </main>
+      </p>
+    </div>
+  </dialog>
 
   <dialog id="day" aria-labelledby="day-title">
     <div class="panel">

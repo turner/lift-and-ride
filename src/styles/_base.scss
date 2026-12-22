@@ -15,9 +15,15 @@ body {
 }
 
 main {
-  max-width: 1400px;
+  max-width: $page;
   margin: 0 auto;
-  padding: clamp(24px, 5vw, 64px) max(4vw, 14px);
+  padding: clamp(24px, 3vw, 40px) $margin clamp(24px, 5vw, 64px);
+
+  @include mobile {
+    padding-top: calc(16px + env(safe-area-inset-top));
+    // so the last cycle can be scrolled clear of the floating button
+    padding-bottom: calc($float-bottom + $touch + 24px);
+  }
 }
 
 :focus-visible {
@@ -34,4 +40,9 @@ main {
   display: block;
   width: 21px;
   height: 21px;
+}
+
+// The page behind the sheet, or the menu, stays put
+@include mobile {
+  html:has(dialog[open]) { overflow: hidden; }
 }

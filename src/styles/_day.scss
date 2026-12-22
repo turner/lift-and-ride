@@ -114,8 +114,3 @@
   [data-mark="r"][aria-pressed="true"] { background: var(--orange); }
   [data-mark="l"][aria-pressed="true"] { background: var(--lift); }
 }
-
-// The page behind the sheet stays put
-@include mobile {
-  html:has(#day[open]) { overflow: hidden; }
-}

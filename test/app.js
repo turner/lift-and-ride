@@ -16,13 +16,17 @@ const documentListeners = [];
 
 // today: 'YYYY-MM-DD'. log: { day: mark }, saved before the app loads.
 export async function loadApp({ today, log }) {
+  localStorage.clear();
+  if (log !== undefined) localStorage.setItem(STORAGE_KEY, exported(log));
+  await reloadApp({ today });
+}
+
+// Loads the page again, perhaps on a later day, with whatever it left in storage.
+export async function reloadApp({ today }) {
   unloadApp();
   vi.useFakeTimers({ toFake: ['Date'] });
   const [y, m, d] = today.split('-').map(Number);
   vi.setSystemTime(new Date(y, m - 1, d, 12));
-
-  localStorage.clear();
-  if (log !== undefined) localStorage.setItem(STORAGE_KEY, exported(log));
 
   document.body.innerHTML = body;
   vi.resetModules();
@@ -90,13 +94,29 @@ export const choose = (iso, choice) => {
   day(iso).click();
   button(choice).click();
 };
-// Presses Escape on the open day. The browser turns that into a cancel event
+// The menu as the athlete sees it, or null when it is closed.
+export const menu = () => {
+  const panel = document.querySelector('dialog[open][aria-label="Menu"]');
+  if (!panel) return null;
+  return {
+    actions: [...panel.querySelectorAll('button')].map((b) => b.textContent.trim()),
+    legend: [...panel.querySelectorAll('.legend span')].map((s) => [s.textContent.trim(), ...iconsIn(s)]),
+    lastExport: panel.querySelector('#last-export').textContent,
+  };
+};
+export const menuButton = () => document.querySelector('button[aria-label="Menu"]');
+// Opens the menu and picks one of its actions: 'Export' or 'Import'.
+const pick = (action) => {
+  menuButton().click();
+  button(action).click();
+};
+// Presses Escape on the open day or menu. The browser turns that into a cancel event
 // and then closes the dialog; happy-dom doesn't, so this does.
 export const pressEscape = () => {
   const view = document.querySelector('dialog[open]');
   if (view.dispatchEvent(new Event('cancel', { cancelable: true }))) view.close();
 };
-// Taps outside the open day. The browser sends a tap on a dialog's backdrop
+// Taps outside the open day or menu. The browser sends a tap on a dialog's backdrop
 // to the dialog itself.
 export const tapOutside = () => document.querySelector('dialog[open]').click();
 export const message = () => document.getElementById('msg').textContent;
@@ -107,7 +127,7 @@ export async function exportFile() {
   const create = vi.spyOn(URL, 'createObjectURL').mockImplementation((b) => { blob = b; return 'blob:export'; });
   const click = vi.spyOn(HTMLAnchorElement.prototype, 'click').mockImplementation(function () { name = this.download; });
   try {
-    button('Export').click();
+    pick('Export');
   } finally {
     create.mockRestore();
     click.mockRestore();
@@ -123,7 +143,7 @@ export async function importFile(text, { answer = true } = {}) {
   const input = document.querySelector('input[type=file]');
   const click = vi.spyOn(input, 'click').mockImplementation(() => {});
   try {
-    button('Import').click();
+    pick('Import');
     expect(click).toHaveBeenCalled();
     Object.defineProperty(input, 'files', {
       configurable: true,

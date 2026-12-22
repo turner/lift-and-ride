@@ -1,5 +1,5 @@
-import { describe, expect, it } from 'vitest';
-import { exported, importFile, label, loadApp, message, savedLog } from './app.js';
+import { describe, expect, it, vi } from 'vitest';
+import { choose, exported, importFile, label, loadApp, message, savedLog } from './app.js';
 
 describe('import', () => {
   it('asks before replacing the log, counting marked days on each side', async () => {
@@ -54,5 +54,37 @@ describe('import', () => {
     expect(message()).toBe('Import failed: that file isn’t a Lift & Ride export. Nothing was changed.');
     expect(savedLog()).toEqual({ '2026-12-01': 'r' });
     expect(label('2026-12-01')).toBe('Dec 1, ride');
+  });
+
+  describe('its message', () => {
+    const wait = (ms) => vi.advanceTimersByTime(ms);
+    const loadWithClock = async () => {
+      await loadApp({ today: '2026-12-20' });
+      vi.useFakeTimers({ now: Date.now(), toFake: ['Date', 'setTimeout', 'clearTimeout'], shouldAdvanceTime: true });
+    };
+
+    it.each([
+      ['a success', exported({ '2026-12-02': 'l' })],
+      ['a rejection', 'hello'],
+    ])('clears by itself after %s, uncovering the list', async (_, text) => {
+      await loadWithClock();
+      await importFile(text);
+
+      wait(5000);
+      expect(message()).not.toBe('');
+      wait(6000);
+      expect(message()).toBe('');
+    });
+
+    it('does not take a later failed save with it', async () => {
+      await loadWithClock();
+      await importFile('hello');
+      vi.spyOn(localStorage, 'setItem').mockImplementation(() => { throw new Error('QuotaExceededError'); });
+      choose('2026-12-18', 'Ride');
+
+      wait(60000);
+
+      expect(message()).toMatch(/^Not saved/);
+    });
   });
 });
