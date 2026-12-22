@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { choose, cycles, day, dayView, colour, icons, label, loadApp, pressEscape, savedLog, tapOutside, totals } from './app.js';
+import { choose, cycles, day, dayView, colour, icons, label, loadApp, pressEscape, savedLog, tap, tapOutside, totals } from './app.js';
 
 describe('tapping a day', () => {
   it('opens it, showing its date, day of cycle and current mark, and changes nothing', async () => {
@@ -117,5 +117,18 @@ describe('days after today', () => {
     expect(icons('2026-12-23')).toEqual([]);
     expect(totals()[0]).toBe('1 rides, 0 lifts');
     expect(savedLog()).toEqual({ '2026-12-21': 'r', '2026-12-23': 'r' });
+  });
+});
+
+// An iPhone may report a tap on the backdrop as a click with no pointerdown.
+describe('a tap outside the open day', () => {
+  it('still closes it after its title is tapped', async () => {
+    await loadApp({ today: '2026-12-20' });
+    day('2026-12-18').click();
+    tap(document.getElementById('day-title'));
+
+    tapOutside();
+
+    expect(dayView()).toBeNull();
   });
 });
