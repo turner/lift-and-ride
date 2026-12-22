@@ -23,7 +23,7 @@ src/
   js/
     dates.js            UTC ISO-date helpers
     state.js            the log, saved in localStorage
-    cycles.js           which cycles are on screen
+    cycles.js           which cycles are on screen; a day's place in its cycle
     render.js           renders the list of cycles
     day-view.js         the dialog that opens a day: choose, dismiss, swipe
   styles/

@@ -13,7 +13,8 @@ const reportSave = (saved, okText = '') =>
   say(saved ? okText : 'Not saved: this browser is blocking storage or is out of space. Export to keep your marks.');
 
 grid.addEventListener('click', (e) => {
-  const day = e.target.closest('.d')?.dataset.day;
+  // Some browsers pass on a tap on a disabled button's contents.
+  const day = e.target.closest('.d:not(:disabled)')?.dataset.day;
   if (!day) return;
   openDay(day, (mark) => {
     if (mark !== undefined) {

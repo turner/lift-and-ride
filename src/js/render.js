@@ -19,10 +19,11 @@ export function render() {
       const v = future ? '' : markOn(day); // a mark is never a plan
       if (v === 'r') r++;
       if (v === 'l') l++;
+      const state = future ? 'not yet' : label(v);
       const showM = (c === 0 && i === 0) || d.getUTCDate() === 1;
       const cls = ['d', day < TODAY ? 'past' : '', day === TODAY ? 'today' : ''].join(' ');
       cells +=
-        `<button class="${cls}" data-day="${day}" aria-label="${short(day)}, ${future ? 'not yet' : label(v)}"${future ? ' disabled' : ''}>` +
+        `<button class="${cls}" data-day="${day}" aria-label="${short(day)}, ${state}"${future ? ' disabled' : ''}>` +
         (showM ? `<span class="m">${MON[d.getUTCMonth()]}</span>` : '') +
         `<span class="n">${d.getUTCDate()}</span><span class="k">${icon(v)}</span></button>`;
     }

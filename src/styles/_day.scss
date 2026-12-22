@@ -2,9 +2,9 @@
 
 // The day view: a centred card, or on narrow screens a sheet from the bottom.
 #day {
-  $time: 250ms;
+  $time: 250ms; // repeated in day-view.js
   $moves: opacity $time, transform $time cubic-bezier(0.2, 0.8, 0.2, 1), box-shadow $time,
-    overlay $time allow-discrete;
+    overlay $time;
 
   // Always rendered, and hidden when closed: Safari can't animate a dialog's
   // display as it closes, but it can animate visibility.
@@ -22,6 +22,7 @@
   box-shadow: 0 0 0 200vmax rgb(0 0 0 / 0);
   opacity: 0;
   transition: $moves, visibility $time;
+  transition-behavior: allow-discrete; // for overlay; older browsers ignore it
 
   &::backdrop { background: none; }
 

@@ -101,6 +101,14 @@ describe('days after today', () => {
     expect(day('2026-12-22').disabled).toBe(false);
   });
 
+  it('stay shut when the tap lands on the date number', async () => {
+    await loadApp({ today: '2026-12-22' });
+
+    day('2026-12-23').querySelector('span').dispatchEvent(new MouseEvent('click', { bubbles: true }));
+
+    expect(dayView()).toBeNull();
+  });
+
   it('show no mark and are not counted, even when the log has one', async () => {
     await loadApp({ today: '2026-12-22', log: { '2026-12-21': 'r', '2026-12-23': 'r' } });
 

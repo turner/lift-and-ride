@@ -18,6 +18,8 @@ export const add = (s, n) => {
   return iso(d);
 };
 
+export const daysBetween = (from, to) => (toD(to) - toD(from)) / 864e5;
+
 export const short = (s) => {
   const d = toD(s);
   return MON[d.getUTCMonth()] + ' ' + d.getUTCDate();

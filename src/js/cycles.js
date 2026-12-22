@@ -1,12 +1,10 @@
-// Which cycles are on screen. Cycles tile the calendar from a fixed day.
-import { TODAY, add, toD } from './dates.js';
+// Which cycles are on screen, and where a day falls in its cycle. Cycles tile the calendar from a fixed day.
+import { TODAY, add, daysBetween } from './dates.js';
 import { earliestMarkedDay } from './state.js';
 
 export const CYCLE = 9;
 
 const ANCHOR = '2026-12-01';
-
-const daysBetween = (from, to) => (toD(to) - toD(from)) / 864e5;
 
 const cycleHolding = (day) =>
   add(ANCHOR, Math.floor(daysBetween(ANCHOR, day) / CYCLE) * CYCLE);

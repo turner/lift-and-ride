@@ -7,7 +7,12 @@ const view = document.getElementById('day');
 const title = document.getElementById('day-title');
 const choices = [...view.querySelectorAll('[data-mark]')];
 
+const SLIDE = 250; // ms the panel takes to open; repeated in _day.scss
+
 let chosen, onClosed;
+let openedAt;
+let pressedInside = false; // whether the latest press began on the panel
+let swiped = false; // whether it then moved the panel
 
 // Opens a day. Once it has closed, calls back with the chosen mark ('' for
 // rest), or undefined if the athlete dismissed it.
@@ -15,7 +20,8 @@ export function openDay(day, callback) {
   title.textContent = `${full(day)} · day ${dayOfCycle(day)} of ${CYCLE}`;
   for (const b of choices) b.setAttribute('aria-pressed', b.dataset.mark === markOn(day));
   chosen = undefined;
-  swiped = false;
+  pressedInside = swiped = false;
+  openedAt = performance.now();
   onClosed = callback;
   view.showModal();
   // Start at the date, so no choice looks picked. Safari's own initial focus
@@ -26,27 +32,30 @@ export function openDay(day, callback) {
 view.addEventListener('close', () => onClosed(chosen));
 
 view.addEventListener('click', (e) => {
-  // The tap that ends a swipe is not a choice. Keyboard clicks have no detail.
-  if (swiped && e.detail) return;
+  // Neither the tap that ends a swipe nor the second of a double tap on the day
+  // is meant for the day view. Keyboard clicks, which have no detail, always are.
+  const doubled = e.detail > 1 || e.timeStamp - openedAt < SLIDE;
+  if (e.detail && (swiped || doubled)) return;
   const choice = e.target.closest('[data-mark]');
   if (choice) chosen = choice.dataset.mark;
   // The panel fills the dialog, so a tap on the dialog itself is on its backdrop.
-  if (choice || e.target === view) view.close();
+  // A press dragged out of the panel also ends there, but isn't one.
+  if (choice || (e.target === view && !pressedInside)) view.close();
 });
 
 // Swiping the panel down dismisses it, as on a native iOS sheet. Only where it
 // is a sheet: the width repeats $bp-mobile in _tokens.scss.
-const sheet = matchMedia('(max-width: 700px)');
+const narrow = matchMedia('(max-width: 700px)');
 const SLOP = 8; // px a finger may wander and still be tapping
 const FLICK = 0.5; // px per ms
 
 let drag = null; // the finger on the panel: where it started and last was
-let swiped = false;
 
 view.addEventListener('pointerdown', (e) => {
   if (!e.isPrimary) return;
   swiped = false;
-  if (sheet.matches && e.button === 0 && e.target !== view) {
+  pressedInside = e.target !== view;
+  if (narrow.matches && e.button === 0 && pressedInside) {
     drag = { startY: e.clientY, y: e.clientY, time: e.timeStamp, speed: 0 };
   }
 });
