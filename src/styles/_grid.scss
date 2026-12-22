@@ -44,6 +44,7 @@
   justify-content: center;
   transition: border-color 0.15s;
 
+  // Not on marked days, or it would override their fill
   &:not(.r, .l) { background: var(--panel); }
 
   &:hover { border-color: var(--mute); }
@@ -79,8 +80,8 @@
   }
 
   .icon {
-    width: 36%;
-    height: 36%;
+    width: 30%; // clear of the date and month on a tablet
+    height: 30%;
 
     @include mobile { display: none; }
   }
@@ -112,7 +113,7 @@
     border-radius: 6px;
     .n { bottom: 4px; left: 5px; }
     .m { display: none; }
-    &.today::after { display: none; } // it would cover the date number
+    &.today::after { display: none; } // on the narrowest phones it covers the date number
   }
 
   @media (prefers-reduced-motion: reduce) {

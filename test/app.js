@@ -60,6 +60,7 @@ export const iconsIn = (el) =>
     .filter((id) => document.getElementById(id));
 export const icons = (iso) => iconsIn(day(iso));
 // The colour a day is filled with: 'orange', 'blue', or null when unfilled.
+// Judged by its class, as tests don't load the styles that do the filling.
 export const fill = (iso) => {
   const { classList } = day(iso);
   return classList.contains('r') ? 'orange' : classList.contains('l') ? 'blue' : null;
