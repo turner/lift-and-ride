@@ -28,7 +28,7 @@ export function render() {
         `<span class="date">${toD(day).getUTCDate()}</span>${icon(v)}</button>`;
     }
 
-    html += `<div class="row"><h2>${range(start, add(start, CYCLE - 1))}</h2>` +
+    html += `<div class="cycle"><h2>${range(start, add(start, CYCLE - 1))}</h2>` +
       `<div class="tot" role="img" aria-label="${r} rides, ${l} lifts">` +
       `<span class="r">${icon('r')}${r}</span><span class="l">${icon('l')}${l}</span></div>${cells}</div>`;
   });

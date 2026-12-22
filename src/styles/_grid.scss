@@ -2,7 +2,7 @@
 
 // One cycle: its heading above its nine days, with its totals in a tenth column,
 // or on narrow screens at the right of the heading.
-.row {
+.cycle {
   display: grid;
   grid-template-columns: repeat(9, minmax(0, 128px)) 80px;
   gap: 8px;
