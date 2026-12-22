@@ -5,6 +5,7 @@ import { recordExport } from './js/last-export.js';
 import { render } from './js/render.js';
 import { openDay } from './js/day-view.js';
 import './js/menu.js';
+import './js/scroll.js';
 
 const $ = (id) => document.getElementById(id);
 const grid = $('grid');
@@ -14,7 +15,13 @@ const file = $('file');
 let clearing;
 const say = (text, { brief = false } = {}) => {
   clearTimeout(clearing);
+  const top = grid.getBoundingClientRect().top;
   $('msg').textContent = text;
+  // The message takes up room above the list. Once scrolled, the list should stay
+  // where it is; browsers with scroll anchoring see to that, but Safari may not.
+  if (window.scrollY > 0 && !CSS.supports('overflow-anchor', 'auto')) {
+    window.scrollBy(0, grid.getBoundingClientRect().top - top);
+  }
   if (brief) clearing = setTimeout(say, 10000, '');
 };
 const reportSave = (saved, okText = '') =>
@@ -29,15 +36,10 @@ grid.addEventListener('click', (e) => {
       reportSave(setMark(day, mark));
       render();
     }
-    grid.querySelector(`[data-day="${day}"]`)?.focus();
+    // Without scrolling, as a day tapped at the edge of the screen should stay there.
+    grid.querySelector(`[data-day="${day}"]`)?.focus({ preventScroll: true });
   });
 });
-
-// Today is in the first cycle, at the top of the list.
-$('to-today').onclick = () => {
-  const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
-  window.scrollTo({ top: 0, behavior: still ? 'auto' : 'smooth' });
-};
 
 $('export').onclick = () => {
   const url = URL.createObjectURL(new Blob([exportLog()], { type: 'application/json' }));
@@ -69,5 +71,3 @@ file.addEventListener('change', async () => {
   reportSave(replaceLog(log), `Imported. Marked days: ${n}.`);
   render();
 });
-
-render();

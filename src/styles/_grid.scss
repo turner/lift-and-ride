@@ -25,6 +25,7 @@
     letter-spacing: 0.02em;
     text-transform: uppercase;
     font-variant-numeric: tabular-nums;
+    outline: none; // focused by the Today button, not a control
   }
 }
 

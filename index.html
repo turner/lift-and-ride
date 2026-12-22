@@ -32,9 +32,11 @@
   </svg>
 
   <!-- Pinned to the top. On narrow screens it shows only a message, if there is one,
-       and the menu button floats at the bottom right instead. -->
+       and the menu button floats at the bottom right instead. The Today button floats at
+       the bottom left, only on narrow screens and once the current cycle is out of view. -->
   <header>
     <h1><button id="to-today" title="Back to today">Lift &amp; Ride</button></h1>
+    <button id="today-button" hidden>Today</button>
     <button id="menu-button" aria-label="Menu" aria-haspopup="dialog">
       <svg width="20" height="20" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true">
         <circle cx="3" cy="10" r="1.8"/><circle cx="10" cy="10" r="1.8"/><circle cx="17" cy="10" r="1.8"/>
@@ -45,6 +47,7 @@
 
   <main>
     <div id="grid"></div>
+    <div id="grid-end"></div>
     <input type="file" id="file" accept=".json,application/json" hidden>
   </main>
 

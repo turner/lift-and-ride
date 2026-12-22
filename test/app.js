@@ -11,6 +11,28 @@ export const STORAGE_KEY = 'liftride';
 // The text of an export file, or of the saved log, holding `log`.
 export const exported = (log) => JSON.stringify({ version: 1, log });
 
+// happy-dom lays nothing out, so it can't tell what is on screen. This stands in
+// for the browser's IntersectionObserver, reporting to the app as a scroll would.
+let observers = [];
+class FakeIntersectionObserver {
+  targets = new Set();
+  constructor(callback) { this.callback = callback; observers.push(this); }
+  observe(target) { this.targets.add(target); }
+  unobserve(target) { this.targets.delete(target); }
+  disconnect() { this.targets.clear(); }
+}
+// isOnScreen: whether an element is in view, or near enough for its observer.
+const scrolled = (isOnScreen) => {
+  for (const o of observers) {
+    const entries = [...o.targets].map((target) => ({ target, isIntersecting: isOnScreen(target) }));
+    if (entries.length) o.callback(entries, o);
+  }
+};
+const inCurrentCycle = (el) => document.querySelector('#grid .cycle').contains(el);
+export const scrollToTop = () => scrolled(inCurrentCycle);
+// Scrolls down to the oldest cycle in the list so far.
+export const scrollToEnd = () => scrolled((el) => !inCurrentCycle(el));
+
 // Listeners the app put on `document`, which outlives each load.
 const documentListeners = [];
 
@@ -29,6 +51,8 @@ export async function reloadApp({ today }) {
   vi.setSystemTime(new Date(y, m - 1, d, 12));
 
   document.body.innerHTML = body;
+  observers = [];
+  vi.stubGlobal('IntersectionObserver', FakeIntersectionObserver);
   vi.resetModules();
   const add = document.addEventListener;
   document.addEventListener = function (...args) {
@@ -40,6 +64,7 @@ export async function reloadApp({ today }) {
   } finally {
     document.addEventListener = add;
   }
+  scrollToTop();
 }
 
 // Undoes loadApp, so the next test starts from a fresh app. Runs after every
@@ -76,10 +101,13 @@ export const cycles = () =>
 // Each cycle's heading, top to bottom. The styles, which tests don't load, put it in capitals.
 export const headings = () =>
   [...document.querySelectorAll('#grid .cycle h2')].map((h) => h.textContent);
-// Each cycle's totals, top to bottom, as announced, e.g. "2 rides, 3 lifts".
-// Without a role, assistive technology may ignore the label.
+// Each cycle's totals, top to bottom, as announced, e.g. "2 rides, 3 lifts", or
+// null where it shows none. Without a role, assistive technology may ignore the label.
 export const totals = () =>
-  [...document.querySelectorAll('#grid .tot[role=img]')].map((t) => t.getAttribute('aria-label'));
+  [...document.querySelectorAll('#grid .cycle')].map((cycle) => {
+    const tot = cycle.querySelector('.tot');
+    return tot && (tot.getAttribute('role') === 'img' ? tot.getAttribute('aria-label') : 'unannounced');
+  });
 export const button = (name) =>
   [...document.querySelectorAll('button')].find((b) => b.textContent.trim() === name);
 // The day view as the athlete sees it, or null when no day is open.

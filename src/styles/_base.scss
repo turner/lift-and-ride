@@ -17,13 +17,11 @@ body {
 main {
   max-width: $page;
   margin: 0 auto;
-  padding: clamp(24px, 3vw, 40px) $margin clamp(24px, 5vw, 64px);
+  padding: clamp(24px, 3vw, 40px) $margin 0; // the list has no end to space
 
   @include mobile {
     padding-inline: $margin-list;
     padding-top: calc(16px + env(safe-area-inset-top));
-    // so the last cycle can be scrolled clear of the floating button
-    padding-bottom: calc($float-bottom + $touch + 24px);
   }
 }
 

@@ -22,7 +22,7 @@ header {
   }
 }
 
-// Something focused under the strip, or under the floating button, scrolls clear
+// Something focused under the strip, or under a floating button, scrolls clear
 html {
   scroll-padding-top: calc(2 * $strip-pad + $touch + 28px); // the strip with a message, and a gap
 
@@ -65,11 +65,10 @@ h1 {
   }
 }
 
-#menu-button {
+#menu-button, #today-button {
   display: flex;
   align-items: center;
   justify-content: center;
-  width: 60px;
   height: $touch;
   padding: 0;
   border: 1px solid var(--line);
@@ -86,11 +85,29 @@ h1 {
   // Floats over the list, within reach of a thumb
   @include mobile {
     position: fixed;
-    right: $gutter;
     bottom: $float-bottom;
     @include translucent;
     box-shadow: $float-shadow;
 
     &:active { opacity: 0.6; }
+  }
+}
+
+#menu-button {
+  width: 60px;
+
+  @include mobile { right: $gutter; }
+}
+
+#today-button {
+  display: none; // on wider screens the title does its job
+
+  @include mobile {
+    left: $gutter;
+    padding: 0 18px;
+    font: inherit;
+    font-weight: 500;
+
+    &:not([hidden]) { display: flex; }
   }
 }

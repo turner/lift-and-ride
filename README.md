@@ -1,6 +1,7 @@
 # Lift & Ride
 
-A ride/lift log built on nine-day cycles, in one scrolling list, newest first. Live at
+A ride/lift log built on nine-day cycles, in one list, newest first, that
+scrolls back without end. Live at
 https://turner.github.io/lift-and-ride/.
 
 Vite + Sass, no framework.
@@ -23,9 +24,10 @@ src/
   js/
     dates.js            UTC ISO-date helpers
     state.js            the log, saved in localStorage
-    cycles.js           which cycles are on screen; a day's place in its cycle
+    cycles.js           where cycles start; a day's place in its cycle
     last-export.js      the day of the last export, saved apart from the log
-    render.js           renders the list of cycles
+    render.js           renders the list of cycles, and adds earlier ones to it
+    scroll.js           adds cycles near the end of the list; back to today
     day-view.js         the dialog that opens a day: choose, dismiss, swipe
     menu.js             the menu: export, import, last export, legend
   styles/
@@ -33,14 +35,14 @@ src/
     _tokens.scss        colours, type, shared sizes and mixins
     _font.scss          Inter, bundled with the app
     _base.scss          reset, page, marks
-    _header.scss        title strip, message, menu button
+    _header.scss        title strip, message, menu and Today buttons
     _grid.scss          cycle headings, totals and day cells
     _day.scss           the day view: card or bottom sheet
     _menu.scss          the menu's panel
 test/
   app.js                loads the real page with a pinned date and seeded log
   setup.js              gives every test a fresh app
-  *.test.js             drive the page by clicks and files; no internal imports
+  *.test.js             drive the page by clicks, scrolls and files; no internal imports
 ```
 
 See `GLOSSARY.md` for terms and `docs/adr/` for decisions.
