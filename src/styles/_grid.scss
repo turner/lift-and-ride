@@ -2,7 +2,7 @@
 
 .row {
   display: grid;
-  grid-template-columns: repeat(9, minmax(0, 128px)) 64px;
+  grid-template-columns: repeat(9, minmax(0, 128px)) 80px;
   gap: 8px;
   align-items: center;
   justify-content: center;
@@ -35,17 +35,15 @@
   aspect-ratio: 1;
   border: 1px solid var(--line);
   border-radius: 10px;
+  background: var(--panel);
   font: inherit;
   cursor: pointer;
   position: relative;
   padding: 0;
   display: flex;
-  align-items: center;
+  align-items: flex-start;
   justify-content: center;
   transition: border-color 0.15s;
-
-  // Not on marked days, or it would override their fill
-  &:not(.r, .l) { background: var(--panel); }
 
   &:hover { border-color: var(--mute); }
 
@@ -54,14 +52,16 @@
     background: none;
     border-color: var(--line);
     cursor: default;
-    .n, .m { opacity: 0.55; }
+    .date { opacity: 0.55; }
   }
 
-  // day number
-  .n {
+  // day number, after the month where one is shown
+  .date {
     position: absolute;
     bottom: 8px;
     left: 10px;
+    display: flex;
+    gap: 4px;
     line-height: 1;
     color: var(--mute);
     font-size: $fs-small;
@@ -69,33 +69,30 @@
     font-variant-numeric: tabular-nums;
   }
 
-  // month label
-  .m {
-    position: absolute;
-    top: 8px;
-    left: 10px;
-    font-size: $fs-small;
-    color: var(--mute);
-    line-height: 1;
-  }
-
   .icon {
-    width: 30%; // clear of the date and month on a tablet
-    height: 30%;
+    width: min(75%, 100% - 28px); // as large as fits above the date
+    height: auto;
+    margin-top: 6px;
+    aspect-ratio: 1;
 
     @include mobile { display: none; }
   }
 
-  // a marked day, filled with its mark's colour (see _base.scss)
-  &.r, &.l {
-    border-color: transparent;
-    .n, .m { color: var(--on-mark); }
-
-    &:hover { border-color: var(--mute); }
+  // Too small for an icon, a marked day is filled with its mark's colour instead
+  @include mobile {
+    &.r, &.l {
+      border-color: transparent;
+      background: currentColor;
+      .date { color: var(--on-mark); }
+    }
   }
+
   &.today {
     &, &:hover { border-color: var(--ink); }
-    &.r, &.l { box-shadow: 0 0 0 1px var(--ink); } // thicker, to stand out from a fill
+
+    @include mobile {
+      &.r, &.l { box-shadow: 0 0 0 1px var(--ink); } // thicker, to stand out from a fill
+    }
 
     &::after {
       content: "";
@@ -111,7 +108,7 @@
 
   @include mobile {
     border-radius: 6px;
-    .n { bottom: 4px; left: 5px; }
+    .date { bottom: 4px; left: 5px; }
     .m { display: none; }
     &.today::after { display: none; } // on the narrowest phones it covers the date number
   }

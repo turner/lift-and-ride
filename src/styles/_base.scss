@@ -25,18 +25,13 @@ main {
   outline-offset: 2px;
 }
 
-// Signal colours for counts
-.cr { color: var(--orange); }
-.cl { color: var(--lift); }
-
-// Marks: ride = orange fill, lift = blue fill. An icon on the fill is cut out of it.
-.r, .l { color: var(--bg); }
-.r { background: var(--orange); }
-.l { background: var(--lift); }
+// Marks: ride = orange, lift = blue
+.r { color: var(--orange); }
+.l { color: var(--lift); }
 
 // A mark's icon, in the colour of the text around it
 .icon {
   display: block;
-  width: 14px;
-  height: 14px;
+  width: 21px;
+  height: 21px;
 }

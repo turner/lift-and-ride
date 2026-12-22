@@ -52,16 +52,16 @@ export const savedLog = () => JSON.parse(localStorage.getItem(STORAGE_KEY))?.log
 export const day = (iso) => document.querySelector(`#grid [data-day="${iso}"]`);
 // How a day is announced, e.g. "Dec 3, lift".
 export const label = (iso) => day(iso).getAttribute('aria-label');
-// The icons drawn inside an element: 'wheel' for a ride, 'plate' for a lift.
+// The icons drawn inside an element: 'wheel' for a ride, 'arm' for a lift.
 // Only counts icons the page really defines; a dangling reference draws nothing.
 export const iconsIn = (el) =>
   [...el.querySelectorAll('svg use')]
     .map((use) => use.getAttribute('href').slice(1))
     .filter((id) => document.getElementById(id));
 export const icons = (iso) => iconsIn(day(iso));
-// The colour a day is filled with: 'orange', 'blue', or null when unfilled.
-// Judged by its class, as tests don't load the styles that do the filling.
-export const fill = (iso) => {
+// The colour of a day's mark: 'orange', 'blue', or null when it has none.
+// Judged by its class, as tests don't load the styles that do the colouring.
+export const colour = (iso) => {
   const { classList } = day(iso);
   return classList.contains('r') ? 'orange' : classList.contains('l') ? 'blue' : null;
 };
