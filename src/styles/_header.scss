@@ -9,7 +9,7 @@ header {
   flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
-  padding: calc(10px + env(safe-area-inset-top)) $gutter 10px;
+  padding: calc($strip-pad + env(safe-area-inset-top)) $gutter $strip-pad;
   background: var(--bg);
   border-bottom: 1px solid var(--line);
 
@@ -24,7 +24,7 @@ header {
 
 // Something focused under the strip, or under the floating button, scrolls clear
 html {
-  scroll-padding-top: 80px;
+  scroll-padding-top: calc(2 * $strip-pad + $touch + 28px); // the strip with a message, and a gap
 
   @include mobile {
     scroll-padding: calc(8px + env(safe-area-inset-top)) 0 calc($float-bottom + $touch + 8px);

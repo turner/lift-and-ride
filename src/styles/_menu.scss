@@ -3,7 +3,7 @@
 // The menu: a small panel below its button, or on narrow screens just above it.
 // Its insets put it there, as the dialog is placed against the window.
 #menu {
-  inset: calc(18px + $touch + env(safe-area-inset-top)) $gutter auto auto;
+  inset: calc($strip-pad + $touch + 8px + env(safe-area-inset-top)) $gutter auto auto;
   width: 260px;
   max-height: none;
   margin: 0;
@@ -33,6 +33,8 @@
   @media (prefers-reduced-motion: reduce) {
     &[open] { animation: none; }
   }
+
+  .panel { outline: none; } // focused on opening, so no action looks picked
 
   button {
     display: block;

@@ -10,9 +10,15 @@ const $ = (id) => document.getElementById(id);
 const grid = $('grid');
 const file = $('file');
 
-const say = (text) => { $('msg').textContent = text; };
+// Shows a message until the next one, or if it is brief, for 10 seconds at most.
+let clearing;
+const say = (text, { brief = false } = {}) => {
+  clearTimeout(clearing);
+  $('msg').textContent = text;
+  if (brief) clearing = setTimeout(say, 10000, '');
+};
 const reportSave = (saved, okText = '') =>
-  say(saved ? okText : 'Not saved: this browser is blocking storage or is out of space. Export to keep your marks.');
+  saved ? say(okText, { brief: true }) : say('Not saved: this browser is blocking storage or is out of space. Export to keep your marks.');
 
 grid.addEventListener('click', (e) => {
   // Some browsers pass on a tap on a disabled button's contents.
@@ -52,7 +58,7 @@ file.addEventListener('change', async () => {
   try {
     log = parseLog(await f.text());
   } catch (e) {
-    say('Import failed: that file isn’t a Lift & Ride export. Nothing was changed.');
+    say('Import failed: that file isn’t a Lift & Ride export. Nothing was changed.', { brief: true });
     return;
   } finally {
     file.value = ''; // so the same file can be chosen again

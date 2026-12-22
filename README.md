@@ -30,9 +30,9 @@ src/
     menu.js             the menu: export, import, last export, legend
   styles/
     main.scss           imports the partials below
-    _tokens.scss        colours, type, breakpoint mixin
+    _tokens.scss        colours, type, shared sizes and mixins
     _font.scss          Inter, bundled with the app
-    _base.scss          reset, body, marks
+    _base.scss          reset, page, marks
     _header.scss        title strip, message, menu button
     _grid.scss          rows and day cells
     _day.scss           the day view: card or bottom sheet

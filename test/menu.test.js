@@ -35,6 +35,16 @@ describe('menu', () => {
 
     expect(menu()).not.toBeNull();
   });
+
+  it('stays open when a press on it is dragged outside', async () => {
+    await loadApp({ today: '2026-12-20' });
+    menuButton().click();
+
+    document.getElementById('last-export').dispatchEvent(new Event('pointerdown', { bubbles: true }));
+    tapOutside(); // where the browser sends the click that ends the drag
+
+    expect(menu()).not.toBeNull();
+  });
 });
 
 describe('the last-export line', () => {
