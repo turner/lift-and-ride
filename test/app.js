@@ -119,6 +119,11 @@ export const pressEscape = () => {
 // Taps outside the open day or menu. The browser sends a tap on a dialog's backdrop
 // to the dialog itself.
 export const tapOutside = () => document.querySelector('dialog[open]').click();
+// Taps something inside the open day or menu.
+export const tap = (el) => {
+  el.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true, isPrimary: true }));
+  el.click();
+};
 export const message = () => document.getElementById('msg').textContent;
 
 // Clicks Export and returns the file the browser was asked to download.

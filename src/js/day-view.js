@@ -32,15 +32,19 @@ export function openDay(day, callback) {
 view.addEventListener('close', () => onClosed(chosen));
 
 view.addEventListener('click', (e) => {
+  // Each press explains one click only. An iPhone may send a tap on the backdrop
+  // with no pointerdown to reset these, which would leave the day stuck open.
+  const wasSwiped = swiped, wasInside = pressedInside;
+  swiped = pressedInside = false;
   // Neither the tap that ends a swipe nor the second of a double tap on the day
   // is meant for the day view. Keyboard clicks, which have no detail, always are.
   const doubled = e.detail > 1 || e.timeStamp - openedAt < SLIDE;
-  if (e.detail && (swiped || doubled)) return;
+  if (e.detail && (wasSwiped || doubled)) return;
   const choice = e.target.closest('[data-mark]');
   if (choice) chosen = choice.dataset.mark;
   // The panel fills the dialog, so a tap on the dialog itself is on its backdrop.
   // A press dragged out of the panel also ends there, but isn't one.
-  if (choice || (e.target === view && !pressedInside)) view.close();
+  if (choice || (e.target === view && !wasInside)) view.close();
 });
 
 // Swiping the panel down dismisses it, as on a native iOS sheet. Only where it

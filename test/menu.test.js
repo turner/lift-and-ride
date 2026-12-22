@@ -1,6 +1,6 @@
 import { describe, expect, it, vi } from 'vitest';
 import {
-  exported, exportFile, importFile, loadApp, menu, menuButton, pressEscape, reloadApp, tapOutside,
+  exported, exportFile, importFile, loadApp, menu, menuButton, pressEscape, reloadApp, tap, tapOutside,
 } from './app.js';
 
 describe('menu', () => {
@@ -36,14 +36,15 @@ describe('menu', () => {
     expect(menu()).not.toBeNull();
   });
 
-  it('stays open when a press on it is dragged outside', async () => {
+  // An iPhone may report a tap on the backdrop as a click with no pointerdown.
+  it('still closes on a tap outside after its text is tapped', async () => {
     await loadApp({ today: '2026-12-20' });
     menuButton().click();
+    tap(document.getElementById('last-export'));
 
-    document.getElementById('last-export').dispatchEvent(new Event('pointerdown', { bubbles: true }));
-    tapOutside(); // where the browser sends the click that ends the drag
+    tapOutside();
 
-    expect(menu()).not.toBeNull();
+    expect(menu()).toBeNull();
   });
 });
 
