@@ -10,8 +10,9 @@ $font-stack: Inter, "Helvetica Neue", Helvetica, Arial, sans-serif;
 $fs-small: 13px;
 
 $page: 1400px; // the widest the page's contents get
-$margin: max(4vw, 14px, env(safe-area-inset-right)); // at either side of them
-// From the window's edge to those contents. Only for full-width and fixed elements.
+$margin: max(4vw, 14px, env(safe-area-inset-right)); // at either side of them, except the list on a phone
+$margin-list: max(4.5px, env(safe-area-inset-right)); // at either side of the list on a phone; chosen by trying it on one (#3)
+// From the window's edge to $margin's inner side. Only for full-width and fixed elements.
 $gutter: calc(max(0px, (100% - #{$page}) / 2) + #{$margin});
 $strip-pad: 10px; // above and below the title strip's contents
 

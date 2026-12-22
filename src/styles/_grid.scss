@@ -1,20 +1,35 @@
 @use "tokens" as *;
 
-.row {
+// One cycle: its heading above its nine days, with its totals in a tenth column,
+// or on narrow screens at the right of the heading.
+.cycle {
   display: grid;
   grid-template-columns: repeat(9, minmax(0, 128px)) 80px;
   gap: 8px;
   align-items: center;
   justify-content: center;
-  margin-bottom: 8px;
+  margin-bottom: 24px;
 
   @include mobile {
     grid-template-columns: repeat(9, minmax(0, 1fr));
     gap: 4px;
+    margin-bottom: 16px;
+  }
+
+  h2 {
+    grid-area: 1 / 1 / auto / -1;
+    margin: 0;
+    color: var(--mute);
+    font-size: $fs-small;
+    font-weight: 500;
+    letter-spacing: 0.02em;
+    text-transform: uppercase;
+    font-variant-numeric: tabular-nums;
   }
 }
 
 .tot {
+  grid-area: 2 / 10;
   display: flex;
   justify-content: flex-end;
   gap: 10px;
@@ -27,7 +42,10 @@
     gap: 4px;
   }
 
-  @include mobile { display: none; }
+  @include mobile {
+    grid-area: 1 / 1 / auto / -1; // shares the heading's line
+    .icon { width: 16px; height: 16px; }
+  }
 }
 
 // A single day cell
@@ -55,13 +73,11 @@
     .date { opacity: 0.55; }
   }
 
-  // day number, after the month where one is shown
+  // day number
   .date {
     position: absolute;
     bottom: 8px;
     left: 10px;
-    display: flex;
-    gap: 4px;
     line-height: 1;
     color: var(--mute);
     font-size: $fs-small;
@@ -109,7 +125,6 @@
   @include mobile {
     border-radius: 6px;
     .date { bottom: 4px; left: 5px; }
-    .m { display: none; }
     &.today::after { display: none; } // on the narrowest phones it covers the date number
   }
 
