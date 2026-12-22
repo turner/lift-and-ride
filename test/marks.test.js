@@ -52,7 +52,7 @@ describe('choosing a mark', () => {
 describe('an old day', () => {
   it('can be opened and marked, keeping the list and its place', async () => {
     await loadApp({ today: '2026-12-22' });
-    while (!day('2024-02-29')) scrollToEnd();
+    for (let i = 0; i < 10 && !day('2024-02-29'); i++) scrollToEnd();
     const listed = cycles();
     window.scrollTo(0, 9000);
 
@@ -60,7 +60,7 @@ describe('an old day', () => {
     expect(dayView().title).toBe('Thu, Feb 29, 2024 · day 3 of 9');
     button('Ride').click();
 
-    expect(label('2024-02-29')).toBe('Feb 29, ride');
+    expect(label('2024-02-29')).toBe('Feb 29, 2024, ride');
     expect(savedLog()).toEqual({ '2024-02-29': 'r' });
     expect(document.activeElement).toBe(day('2024-02-29'));
     expect(cycles()).toEqual(listed);

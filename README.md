@@ -24,10 +24,10 @@ src/
   js/
     dates.js            UTC ISO-date helpers
     state.js            the log, saved in localStorage
-    cycles.js           which cycles are on screen; a day's place in its cycle
+    cycles.js           where cycles start; a day's place in its cycle
     last-export.js      the day of the last export, saved apart from the log
     render.js           renders the list of cycles, and adds earlier ones to it
-    scroll.js             adds cycles near the end of the list; back to today
+    scroll.js           adds cycles near the end of the list; back to today
     day-view.js         the dialog that opens a day: choose, dismiss, swipe
     menu.js             the menu: export, import, last export, legend
   styles/
@@ -42,7 +42,7 @@ src/
 test/
   app.js                loads the real page with a pinned date and seeded log
   setup.js              gives every test a fresh app
-  *.test.js             drive the page by clicks and files; no internal imports
+  *.test.js             drive the page by clicks, scrolls and files; no internal imports
 ```
 
 See `GLOSSARY.md` for terms and `docs/adr/` for decisions.

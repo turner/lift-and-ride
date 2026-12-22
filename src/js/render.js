@@ -1,5 +1,5 @@
 // Renders the list of cycles, newest first, each a heading and a row of days, from the log.
-import { TODAY, add, range, short, toD } from './dates.js';
+import { TODAY, add, dated, range, toD } from './dates.js';
 import { markOn } from './state.js';
 import { CYCLE, cycleStart, firstMarkedCycle } from './cycles.js';
 
@@ -12,8 +12,9 @@ const label = (v) => ({ '': 'rest', r: 'ride', l: 'lift' })[v];
 
 const BATCH = 40; // cycles to add at a time: about a year
 
-// The cycle that many before the current one. Totals start at the cycle `counted`.
-function cycleHtml(ago, counted) {
+// The cycle that many before the current one. Totals start at the cycle
+// starting on `countFrom`, if any.
+function cycleHtml(ago, countFrom) {
   const start = cycleStart(ago);
   let r = 0, l = 0, cells = '';
 
@@ -25,25 +26,26 @@ function cycleHtml(ago, counted) {
     const state = future ? 'not yet' : label(v);
     const cls = ['d', v, day < TODAY ? 'past' : '', day === TODAY ? 'today' : ''].join(' ');
     cells +=
-      `<button class="${cls}" data-day="${day}" aria-label="${short(day)}, ${state}"${future ? ' disabled' : ''}>` +
+      `<button class="${cls}" data-day="${day}" aria-label="${dated(day)}, ${state}"${future ? ' disabled' : ''}>` +
       `<span class="date">${toD(day).getUTCDate()}</span>${icon(v)}</button>`;
   }
 
-  const totals = counted && start >= counted
+  const totals = countFrom && start >= countFrom
     ? `<div class="tot" role="img" aria-label="${r} rides, ${l} lifts">` +
       `<span class="r">${icon('r')}${r}</span><span class="l">${icon('l')}${l}</span></div>`
     : '';
-  return `<h2 tabindex="-1">${range(start, add(start, CYCLE - 1))}</h2>${totals}${cells}`;
+  // The Today button moves focus to the current cycle's heading
+  return `<h2${ago ? '' : ' tabindex="-1"'}>${range(start, add(start, CYCLE - 1))}</h2>${totals}${cells}`;
 }
 
 // Adds earlier cycles to the end of the list, leaving those already in it alone.
 export function addCycles() {
-  const counted = firstMarkedCycle();
+  const countFrom = firstMarkedCycle();
   const added = document.createDocumentFragment();
   for (let i = 0; i < BATCH; i++) {
     const cycle = document.createElement('div');
     cycle.className = 'cycle';
-    cycle.innerHTML = cycleHtml(grid.children.length + i, counted);
+    cycle.innerHTML = cycleHtml(grid.children.length + i, countFrom);
     added.append(cycle);
   }
   grid.append(added);
@@ -52,8 +54,8 @@ export function addCycles() {
 // Redraws the cycles in the list after the log changes. Their elements stay, so
 // the list keeps its length and its place.
 export function render() {
-  const counted = firstMarkedCycle();
+  const countFrom = firstMarkedCycle();
   [...grid.children].forEach((cycle, ago) => {
-    cycle.innerHTML = cycleHtml(ago, counted);
+    cycle.innerHTML = cycleHtml(ago, countFrom);
   });
 }

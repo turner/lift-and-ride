@@ -25,11 +25,14 @@ export const short = (s) => {
   return MON[d.getUTCMonth()] + ' ' + d.getUTCDate();
 };
 
-// "Sun, Dec 20", with the year when it is not the current one.
-export const full = (s) => {
-  const weekday = DOW[toD(s).getUTCDay()], year = s.slice(0, 4);
-  return `${weekday}, ${short(s)}` + (year === TODAY.slice(0, 4) ? '' : `, ${year}`);
+// "Dec 20", with the year when it is not the current one: "Dec 20, 2025".
+export const dated = (s) => {
+  const year = s.slice(0, 4);
+  return short(s) + (year === TODAY.slice(0, 4) ? '' : `, ${year}`);
 };
+
+// "Sun, Dec 20", with the year likewise.
+export const full = (s) => `${DOW[toD(s).getUTCDay()]}, ${dated(s)}`;
 
 // "Dec 19 – 27, 2026", "Jan 24 – Feb 1, 2027" or "Dec 28, 2026 – Jan 5, 2027".
 export const range = (from, to) => {

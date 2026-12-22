@@ -15,7 +15,13 @@ const file = $('file');
 let clearing;
 const say = (text, { brief = false } = {}) => {
   clearTimeout(clearing);
+  const top = grid.getBoundingClientRect().top;
   $('msg').textContent = text;
+  // The message takes up room above the list. Once scrolled, the list should stay
+  // where it is; browsers with scroll anchoring see to that, but Safari may not.
+  if (window.scrollY > 0 && !CSS.supports('overflow-anchor', 'auto')) {
+    window.scrollBy(0, grid.getBoundingClientRect().top - top);
+  }
   if (brief) clearing = setTimeout(say, 10000, '');
 };
 const reportSave = (saved, okText = '') =>

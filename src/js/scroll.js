@@ -6,7 +6,7 @@ const grid = document.getElementById('grid');
 const todayButton = document.getElementById('today-button');
 const end = document.getElementById('grid-end');
 
-addCycles();
+addCycles(); // the first ones, on loading
 
 // Three screens ahead, so that even a fast flick doesn't catch up with the end.
 const nearEnd = new IntersectionObserver((entries) => {
