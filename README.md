@@ -34,7 +34,7 @@ src/
     _font.scss          Inter, bundled with the app
     _base.scss          reset, page, marks
     _header.scss        title strip, message, menu button
-    _grid.scss          rows and day cells
+    _grid.scss          cycle headings, totals and day cells
     _day.scss           the day view: card or bottom sheet
     _menu.scss          the menu's panel
 test/

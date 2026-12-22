@@ -73,9 +73,13 @@ export const colour = (iso) => {
 export const cycles = () =>
   [...document.querySelectorAll('#grid .row')].map((row) =>
     [...row.querySelectorAll('[data-day]')].map((d) => d.dataset.day));
+// Each cycle's heading, top to bottom. The styles, which tests don't load, put it in capitals.
+export const headings = () =>
+  [...document.querySelectorAll('#grid .row h2')].map((h) => h.textContent);
 // Each cycle's totals, top to bottom, as announced, e.g. "2 rides, 3 lifts".
+// Without a role, assistive technology may ignore the label.
 export const totals = () =>
-  [...document.querySelectorAll('#grid .tot')].map((t) => t.getAttribute('aria-label'));
+  [...document.querySelectorAll('#grid .tot[role=img]')].map((t) => t.getAttribute('aria-label'));
 export const button = (name) =>
   [...document.querySelectorAll('button')].find((b) => b.textContent.trim() === name);
 // The day view as the athlete sees it, or null when no day is open.

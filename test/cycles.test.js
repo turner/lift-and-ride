@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { choose, cycles, exported, iconsIn, importFile, loadApp, totals } from './app.js';
+import { choose, cycles, day, exported, headings, iconsIn, importFile, loadApp, totals } from './app.js';
 
 const firstDays = () => cycles().map((days) => days[0]);
 
@@ -52,6 +52,24 @@ describe('a cycle', () => {
     await loadApp({ today: '2026-12-10' });
 
     expect(firstDays()).toEqual(['2026-12-10', '2026-12-01']);
+  });
+
+  it.each([
+    ['within one month', '2026-12-20', 'Dec 19 – 27, 2026'],
+    ['across two months', '2027-01-25', 'Jan 24 – Feb 1, 2027'],
+    ['across two years', '2027-01-05', 'Dec 28, 2026 – Jan 5, 2027'],
+  ])('%s is headed by its dates', async (_, today, heading) => {
+    await loadApp({ today });
+
+    expect(headings()[0]).toBe(heading);
+    expect(headings()).toHaveLength(cycles().length);
+  });
+
+  it('shows only the date number in its squares, even on the first of a month', async () => {
+    await loadApp({ today: '2027-01-05' });
+
+    expect(day('2026-12-28').textContent).toBe('28');
+    expect(day('2027-01-01').textContent).toBe('1');
   });
 
   it('shows its own ride and lift totals', async () => {
