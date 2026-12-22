@@ -1,7 +1,7 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
   <!-- The two marks: ride (a bicycle wheel) and lift (a flexed arm), as in
-       index.html, but with eight thicker spokes in place of sixteen thin ones, which
-       blur at Home Screen size. Kept inside the central 80% circle, so platforms
+       index.html, but with a larger hub and eight thicker spokes in place of sixteen
+       thin ones, which blur at Home Screen size. Kept inside the central 80% circle, so platforms
        can crop the corners. -->
   <rect width="512" height="512" fill="#efeeea"/>
   <g transform="translate(160 256) scale(7.2)" fill="none" stroke="#e2571e">
