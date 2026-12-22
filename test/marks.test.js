@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from 'vitest';
-import { STORAGE_KEY, choose, day, dayView, colour, icons, label, loadApp, message, savedLog } from './app.js';
+import { STORAGE_KEY, button, choose, cycles, day, dayView, colour, icons, label, loadApp, message, savedLog, scrollToEnd } from './app.js';
 
 describe('choosing a mark', () => {
   it.each([
@@ -46,6 +46,25 @@ describe('choosing a mark', () => {
 
     expect(dayView()).toBeNull();
     expect(savedLog()).toEqual({ '2026-12-03': 'r' });
+  });
+});
+
+describe('an old day', () => {
+  it('can be opened and marked, keeping the list and its place', async () => {
+    await loadApp({ today: '2026-12-22' });
+    while (!day('2024-02-29')) scrollToEnd();
+    const listed = cycles();
+    window.scrollTo(0, 9000);
+
+    day('2024-02-29').click();
+    expect(dayView().title).toBe('Thu, Feb 29, 2024 · day 3 of 9');
+    button('Ride').click();
+
+    expect(label('2024-02-29')).toBe('Feb 29, ride');
+    expect(savedLog()).toEqual({ '2024-02-29': 'r' });
+    expect(document.activeElement).toBe(day('2024-02-29'));
+    expect(cycles()).toEqual(listed);
+    expect(window.scrollY).toBe(9000);
   });
 });
 
