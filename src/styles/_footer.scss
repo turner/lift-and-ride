@@ -15,11 +15,12 @@ footer {
   gap: 8px 20px;
   align-items: center;
 
-  i {
-    display: inline-block;
-    vertical-align: middle;
-    margin-right: 6px;
+  span {
+    display: flex;
+    align-items: center;
+    gap: 6px;
   }
+
 }
 
 .actions {

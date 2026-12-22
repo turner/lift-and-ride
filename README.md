@@ -16,7 +16,7 @@ npm test         # whole-app tests (Vitest + happy-dom)
 ## Layout
 
 ```
-index.html              markup only; loads /src/main.js
+index.html              markup and the mark icons; loads /src/main.js
 public/                 Home Screen icons; the PNGs are rendered from icon.svg
 src/
   main.js               entry: imports styles, wires events

@@ -10,6 +10,26 @@
   <link rel="apple-touch-icon" href="/apple-touch-icon.png">
 </head>
 <body>
+  <!-- The mark icons, drawn elsewhere with <use>, in the colour of the text around them. -->
+  <svg width="0" height="0" style="position:absolute" aria-hidden="true">
+    <!-- ride: a bicycle wheel, with a solid rim and sixteen thin spokes -->
+    <symbol id="wheel" viewBox="-0.5 -0.5 25 25" fill="none" stroke="currentColor">
+      <circle cx="12" cy="12" r="10.5" stroke-width="3"/>
+      <path stroke-width="0.4" d="M2.00 12.00 22.00 12.00M2.76 8.17 21.24 15.83M4.93 4.93 19.07 19.07M8.17 2.76 15.83 21.24M12.00 2.00 12.00 22.00M15.83 2.76 8.17 21.24M19.07 4.93 4.93 19.07M21.24 8.17 2.76 15.83"/>
+      <circle cx="12" cy="12" r="1.5" fill="currentColor" stroke="none"/>
+    </symbol>
+    <!-- lift: a flexed arm, the line of its biceps cut out. Adapted from Twemoji's
+         1F4AA, (c) Twitter, Inc and other contributors, CC BY 4.0
+         (creativecommons.org/licenses/by/4.0), here in a single colour. -->
+    <mask id="arm-line" maskUnits="userSpaceOnUse" x="0" y="0" width="36" height="36">
+      <rect width="36" height="36" fill="#fff"/>
+      <path d="M20.63 32.078c-3.16-.332-5.628-1.881-5.767-1.97a1 1 0 0 1 1.075-1.687c.04.025 4.003 2.492 7.846 1.467c2.125-.566 3.867-2.115 5.177-4.601a1 1 0 0 1 1.77.932c-1.585 3.006-3.754 4.893-6.447 5.606c-1.257.332-2.502.374-3.654.253"/>
+    </mask>
+    <symbol id="arm" viewBox="0 0 36 36" fill="currentColor">
+      <path mask="url(#arm-line)" d="M12.804 22.277a9 9 0 0 0-.206-.973c-.62-2.223-1.14-3.164-.918-5.494c.29-1.584.273-4.763 4.483-4.268c1.112.131 2.843.927 3.834.91c.567-.01.98-1.157 1.017-1.539c.051-.526-.865-1.42-1.248-1.554a94 94 0 0 0-2.681-.824c-1.039-.301-.985-1.705-1.051-2.205a.6.6 0 0 1 .294-.591c.21-.124.375-.008.579.125l.885.648c.497.426-.874 1.24-.503 1.376c0 0 1.755.659 2.507.796c.412.075 1.834-1.529 1.917-2.47c.065-.74-3.398-4.083-5.867-5.381c-.868-.456-1.377-.721-1.949-.694c-.683.032-.898.302-1.748 1.03C8.302 4.46 4.568 11.577 4.02 13.152c-2.246 6.461-2.597 9.865-2.677 11.788a21 21 0 0 0-.076 1.758c.065 0-1 5 0 6s5.326 1 5.326 1c10 3.989 28.57 2.948 28.57-7.233c0-12.172-18.813-10.557-22.359-4.188"/>
+    </symbol>
+  </svg>
+
   <main>
     <header>
       <h1>Lift &amp; Ride</h1>
@@ -19,8 +39,8 @@
 
     <footer>
       <div class="lg">
-        <span><i class="r"></i>Ride</span>
-        <span><i class="l"></i>Lift</span>
+        <span><i class="r"><svg class="icon" aria-hidden="true"><use href="#wheel"/></svg></i>Ride</span>
+        <span><i class="l"><svg class="icon" aria-hidden="true"><use href="#arm"/></svg></i>Lift</span>
         <span>Tap a day to open it</span>
       </div>
     </footer>

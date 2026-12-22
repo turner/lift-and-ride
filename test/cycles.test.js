@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { choose, cycles, exported, importFile, loadApp, totals } from './app.js';
+import { choose, cycles, exported, iconsIn, importFile, loadApp, totals } from './app.js';
 
 const firstDays = () => cycles().map((days) => days[0]);
 
@@ -61,6 +61,14 @@ describe('a cycle', () => {
     });
 
     expect(totals()).toEqual(['0 rides, 0 lifts', '0 rides, 2 lifts', '2 rides, 1 lifts']);
+  });
+
+  it('puts a wheel beside the ride count and an arm beside the lift count', async () => {
+    await loadApp({ today: '2026-12-09', log: { '2026-12-01': 'r', '2026-12-05': 'r', '2026-12-09': 'l' } });
+
+    const counts = [...document.querySelectorAll('#grid .tot > span')];
+
+    expect(counts.map((s) => [iconsIn(s), s.textContent.trim()])).toEqual([[['wheel'], '2'], [['arm'], '1']]);
   });
 
   it('counts a mark as soon as it is made', async () => {

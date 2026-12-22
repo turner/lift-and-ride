@@ -1,17 +1,18 @@
 import { describe, expect, it, vi } from 'vitest';
-import { STORAGE_KEY, choose, day, dayView, icons, label, loadApp, message, savedLog } from './app.js';
+import { STORAGE_KEY, choose, day, dayView, colour, icons, iconsIn, label, loadApp, message, savedLog } from './app.js';
 
 describe('choosing a mark', () => {
   it.each([
-    ['Ride', 'Dec 18, ride', ['r'], { '2026-12-18': 'r' }],
-    ['Lift', 'Dec 18, lift', ['l'], { '2026-12-18': 'l' }],
-  ])('%s on a rest day saves it, shows it in the list and closes the day', async (choice, announced, drawn, saved) => {
+    ['Ride', 'Dec 18, ride', 'orange', ['wheel'], { '2026-12-18': 'r' }],
+    ['Lift', 'Dec 18, lift', 'blue', ['arm'], { '2026-12-18': 'l' }],
+  ])('%s on a rest day saves it, shows it in the list and closes the day', async (choice, announced, shown, drawn, saved) => {
     await loadApp({ today: '2026-12-20' });
 
     choose('2026-12-18', choice);
 
     expect(dayView()).toBeNull();
     expect(label('2026-12-18')).toBe(announced);
+    expect(colour('2026-12-18')).toBe(shown);
     expect(icons('2026-12-18')).toEqual(drawn);
     expect(savedLog()).toEqual(saved);
     expect(document.activeElement).toBe(day('2026-12-18'));
@@ -33,6 +34,7 @@ describe('choosing a mark', () => {
 
     expect(dayView()).toBeNull();
     expect(label('2026-12-03')).toBe('Dec 3, rest');
+    expect(colour('2026-12-03')).toBeNull();
     expect(icons('2026-12-03')).toEqual([]);
     expect(savedLog()).toEqual({ '2026-12-04': 'l' });
   });
@@ -48,6 +50,15 @@ describe('choosing a mark', () => {
 });
 
 describe('the legend', () => {
+  it('shows the wheel for a ride and the arm for a lift', async () => {
+    await loadApp({ today: '2026-12-20' });
+
+    const [ride, lift] = document.querySelectorAll('footer .lg span');
+
+    expect(iconsIn(ride)).toEqual(['wheel']);
+    expect(iconsIn(lift)).toEqual(['arm']);
+  });
+
   it('names a ride and a lift, and says what tapping a day does', async () => {
     await loadApp({ today: '2026-12-20' });
 
