@@ -6,8 +6,13 @@ export const CYCLE = 9;
 
 const ANCHOR = '2026-12-01';
 
+const daysBetween = (from, to) => (toD(to) - toD(from)) / 864e5;
+
 const cycleHolding = (day) =>
-  add(ANCHOR, Math.floor((toD(day) - toD(ANCHOR)) / 864e5 / CYCLE) * CYCLE);
+  add(ANCHOR, Math.floor(daysBetween(ANCHOR, day) / CYCLE) * CYCLE);
+
+// Which day of its cycle a day is, from 1 to 9.
+export const dayOfCycle = (day) => daysBetween(cycleHolding(day), day) + 1;
 
 // The first day of each cycle to show, newest first: from the one holding
 // today back to the anchor's, or the earliest mark's if that is earlier.

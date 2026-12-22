@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { cycles, day, exported, importFile, loadApp, totals } from './app.js';
+import { choose, cycles, exported, importFile, loadApp, totals } from './app.js';
 
 const firstDays = () => cycles().map((days) => days[0]);
 
@@ -66,7 +66,7 @@ describe('a cycle', () => {
   it('counts a mark as soon as it is made', async () => {
     await loadApp({ today: '2026-12-10' });
 
-    day('2026-12-09').click();
+    choose('2026-12-09', 'Ride');
 
     expect(totals()).toEqual(['0 rides, 0 lifts', '1 rides, 0 lifts']);
   });

@@ -63,6 +63,31 @@ export const totals = () =>
   [...document.querySelectorAll('#grid .tot')].map((t) => t.getAttribute('aria-label'));
 export const button = (name) =>
   [...document.querySelectorAll('button')].find((b) => b.textContent.trim() === name);
+// The day view as the athlete sees it, or null when no day is open.
+export const dayView = () => {
+  const view = document.querySelector('dialog[open]');
+  if (!view) return null;
+  const choices = [...view.querySelectorAll('button')];
+  return {
+    title: document.getElementById(view.getAttribute('aria-labelledby')).textContent,
+    choices: choices.map((b) => b.textContent.trim()),
+    current: choices.filter((b) => b.getAttribute('aria-pressed') === 'true').map((b) => b.textContent.trim()),
+  };
+};
+// Opens a day and taps one of its choices: 'Ride', 'Lift' or 'Rest'.
+export const choose = (iso, choice) => {
+  day(iso).click();
+  button(choice).click();
+};
+// Presses Escape on the open day. The browser turns that into a cancel event
+// and then closes the dialog; happy-dom doesn't, so this does.
+export const pressEscape = () => {
+  const view = document.querySelector('dialog[open]');
+  if (view.dispatchEvent(new Event('cancel', { cancelable: true }))) view.close();
+};
+// Taps outside the open day. The browser sends a tap on a dialog's backdrop
+// to the dialog itself.
+export const tapOutside = () => document.querySelector('dialog[open]').click();
 export const message = () => document.getElementById('msg').textContent;
 
 // Clicks Export and returns the file the browser was asked to download.

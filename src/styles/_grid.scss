@@ -44,6 +44,14 @@
 
   &:hover { border-color: var(--mute); }
 
+  // days after today
+  &:disabled {
+    background: none;
+    border-color: var(--line);
+    cursor: default;
+    .n, .m { opacity: 0.55; }
+  }
+
   // day number
   .n {
     position: absolute;

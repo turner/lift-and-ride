@@ -1,15 +1,49 @@
 import { describe, expect, it, vi } from 'vitest';
-import { STORAGE_KEY, day, icons, label, loadApp, message, savedLog } from './app.js';
+import { STORAGE_KEY, choose, day, dayView, icons, label, loadApp, message, savedLog } from './app.js';
 
-describe('tapping a day', () => {
-  it('steps a rest day to a ride and saves it', async () => {
+describe('choosing a mark', () => {
+  it.each([
+    ['Ride', 'Dec 18, ride', ['r'], { '2026-12-18': 'r' }],
+    ['Lift', 'Dec 18, lift', ['l'], { '2026-12-18': 'l' }],
+  ])('%s on a rest day saves it, shows it in the list and closes the day', async (choice, announced, drawn, saved) => {
     await loadApp({ today: '2026-12-20' });
 
-    day('2026-12-18').click();
+    choose('2026-12-18', choice);
 
-    expect(label('2026-12-18')).toBe('Dec 18, ride');
-    expect(icons('2026-12-18')).toEqual(['r']);
-    expect(savedLog()).toEqual({ '2026-12-18': 'r' });
+    expect(dayView()).toBeNull();
+    expect(label('2026-12-18')).toBe(announced);
+    expect(icons('2026-12-18')).toEqual(drawn);
+    expect(savedLog()).toEqual(saved);
+    expect(document.activeElement).toBe(day('2026-12-18'));
+  });
+
+  it('replaces the mark a day already has', async () => {
+    await loadApp({ today: '2026-12-20', log: { '2026-12-03': 'r', '2026-12-04': 'l' } });
+
+    choose('2026-12-03', 'Lift');
+
+    expect(label('2026-12-03')).toBe('Dec 3, lift');
+    expect(savedLog()).toEqual({ '2026-12-03': 'l', '2026-12-04': 'l' });
+  });
+
+  it('Rest clears the mark', async () => {
+    await loadApp({ today: '2026-12-20', log: { '2026-12-03': 'r', '2026-12-04': 'l' } });
+
+    choose('2026-12-03', 'Rest');
+
+    expect(dayView()).toBeNull();
+    expect(label('2026-12-03')).toBe('Dec 3, rest');
+    expect(icons('2026-12-03')).toEqual([]);
+    expect(savedLog()).toEqual({ '2026-12-04': 'l' });
+  });
+
+  it('keeps the mark when the current one is chosen again', async () => {
+    await loadApp({ today: '2026-12-20', log: { '2026-12-03': 'r' } });
+
+    choose('2026-12-03', 'Ride');
+
+    expect(dayView()).toBeNull();
+    expect(savedLog()).toEqual({ '2026-12-03': 'r' });
   });
 });
 
@@ -19,7 +53,7 @@ describe('the legend', () => {
 
     const items = [...document.querySelectorAll('footer .lg span')].map((s) => s.textContent);
 
-    expect(items).toEqual(['Ride', 'Lift', 'Tap a day to cycle: ride, lift, rest']);
+    expect(items).toEqual(['Ride', 'Lift', 'Tap a day to open it']);
   });
 });
 
@@ -28,20 +62,6 @@ describe('the saved log', () => {
     await loadApp({ today: '2026-12-20', log: { '2026-12-03': 'l' } });
 
     expect(label('2026-12-03')).toBe('Dec 3, lift');
-  });
-
-  it('steps a marked day on through lift and back to rest', async () => {
-    await loadApp({ today: '2026-12-20', log: { '2026-12-03': 'r', '2026-12-04': 'l' } });
-
-    day('2026-12-03').click();
-    expect(label('2026-12-03')).toBe('Dec 3, lift');
-    expect(icons('2026-12-03')).toEqual(['l']);
-    expect(savedLog()).toEqual({ '2026-12-03': 'l', '2026-12-04': 'l' });
-
-    day('2026-12-03').click();
-    expect(label('2026-12-03')).toBe('Dec 3, rest');
-    expect(icons('2026-12-03')).toEqual([]);
-    expect(savedLog()).toEqual({ '2026-12-04': 'l' });
   });
 
   it('starts empty in a fresh app, whatever an earlier test did', async () => {
@@ -57,8 +77,9 @@ describe('a save the browser refuses', () => {
     await loadApp({ today: '2026-12-20' });
     vi.spyOn(localStorage, 'setItem').mockImplementation(() => { throw new Error('QuotaExceededError'); });
 
-    day('2026-12-18').click();
+    choose('2026-12-18', 'Ride');
 
+    expect(dayView()).toBeNull();
     expect(message()).toBe('Not saved: this browser is blocking storage or is out of space. Export to keep your marks.');
   });
 });

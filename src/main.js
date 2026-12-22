@@ -1,7 +1,8 @@
 import './styles/main.scss';
 import { TODAY } from './js/dates.js';
-import { cycleMark, countMarks, exportLog, parseLog, replaceLog } from './js/state.js';
+import { countMarks, exportLog, parseLog, replaceLog, setMark } from './js/state.js';
 import { render } from './js/render.js';
+import { openDay } from './js/day-view.js';
 
 const $ = (id) => document.getElementById(id);
 const grid = $('grid');
@@ -11,14 +12,16 @@ const say = (text) => { $('msg').textContent = text; };
 const reportSave = (saved, okText = '') =>
   say(saved ? okText : 'Not saved: this browser is blocking storage or is out of space. Export to keep your marks.');
 
-// Tap a day to cycle: rest → ride → lift → rest
 grid.addEventListener('click', (e) => {
-  const b = e.target.closest('.d');
-  if (!b) return;
-  const day = b.dataset.day;
-  reportSave(cycleMark(day));
-  render();
-  grid.querySelector(`[data-day="${day}"]`)?.focus();
+  const day = e.target.closest('.d')?.dataset.day;
+  if (!day) return;
+  openDay(day, (mark) => {
+    if (mark !== undefined) {
+      reportSave(setMark(day, mark));
+      render();
+    }
+    grid.querySelector(`[data-day="${day}"]`)?.focus();
+  });
 });
 
 $('export').onclick = () => {

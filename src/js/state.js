@@ -1,7 +1,7 @@
 // The log (day → mark) and its persistence. See docs/adr/0001.
 import { isDay } from './dates.js';
 
-export const MARKS = ['', 'r', 'l'];
+const MARKS = ['r', 'l'];
 
 const LS_KEY = 'liftride';
 const VERSION = 1;
@@ -14,7 +14,7 @@ function parse(text) {
   if (!isObject(data) || !isObject(data.log)) throw new Error('No log found');
   if (data.version > VERSION) throw new Error('Saved by a newer version');
   const entries = Object.entries(data.log);
-  if (!entries.every(([day, mark]) => isDay(day) && mark !== '' && MARKS.includes(mark))) {
+  if (!entries.every(([day, mark]) => isDay(day) && MARKS.includes(mark))) {
     throw new Error('Invalid mark');
   }
   return Object.fromEntries(entries);
@@ -55,9 +55,9 @@ export const countMarks = () => Object.keys(log).length;
 // The first marked day, or undefined if the log is empty.
 export const earliestMarkedDay = () => Object.keys(log).sort()[0];
 
-export function cycleMark(day) {
-  const next = MARKS[(MARKS.indexOf(markOn(day)) + 1) % MARKS.length];
-  if (next) log[day] = next;
+// Sets a day's mark; '' clears it, making the day rest.
+export function setMark(day, mark) {
+  if (mark) log[day] = mark;
   else delete log[day];
   return save();
 }
