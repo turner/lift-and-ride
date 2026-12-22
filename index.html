@@ -21,7 +21,7 @@
       <div class="lg">
         <span><i class="r"></i>Ride</span>
         <span><i class="l"></i>Lift</span>
-        <span>Tap a day to cycle: ride, lift, rest</span>
+        <span>Tap a day to open it</span>
       </div>
     </footer>
     <p class="actions">
@@ -31,6 +31,18 @@
     </p>
     <p id="msg" role="status"></p>
   </main>
+
+  <dialog id="day" aria-labelledby="day-title">
+    <div class="panel">
+      <h2 id="day-title" tabindex="-1"></h2>
+      <div class="choices">
+        <button data-mark="r">Ride</button>
+        <button data-mark="l">Lift</button>
+        <button data-mark="">Rest</button>
+      </div>
+    </div>
+  </dialog>
+
   <script type="module" src="/src/main.js"></script>
 </body>
 </html>

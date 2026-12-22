@@ -23,8 +23,9 @@ src/
   js/
     dates.js            UTC ISO-date helpers
     state.js            the log, saved in localStorage
-    cycles.js           which cycles are on screen
+    cycles.js           which cycles are on screen; a day's place in its cycle
     render.js           renders the list of cycles
+    day-view.js         the dialog that opens a day: choose, dismiss, swipe
   styles/
     main.scss           imports the partials below
     _tokens.scss        colours, type, breakpoint mixin
@@ -32,6 +33,7 @@ src/
     _base.scss          reset, body, marks
     _header.scss        title
     _grid.scss          rows and day cells
+    _day.scss           the day view: card or bottom sheet
     _footer.scss        legend, actions
 test/
   app.js                loads the real page with a pinned date and seeded log
