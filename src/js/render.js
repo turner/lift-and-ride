@@ -5,7 +5,9 @@ import { CYCLE, cycleStarts } from './cycles.js';
 
 const grid = document.getElementById('grid');
 
-const icon = (v) => (v ? `<i class="${v}"></i>` : '');
+// Each mark's icon, defined in index.html.
+const ICONS = { r: 'wheel', l: 'plate' };
+const icon = (v) => (v ? `<svg class="icon" aria-hidden="true"><use href="#${ICONS[v]}"/></svg>` : '');
 const label = (v) => ({ '': 'rest', r: 'ride', l: 'lift' })[v];
 
 export function render() {
@@ -21,15 +23,15 @@ export function render() {
       if (v === 'l') l++;
       const state = future ? 'not yet' : label(v);
       const showM = (c === 0 && i === 0) || d.getUTCDate() === 1;
-      const cls = ['d', day < TODAY ? 'past' : '', day === TODAY ? 'today' : ''].join(' ');
+      const cls = ['d', v, day < TODAY ? 'past' : '', day === TODAY ? 'today' : ''].join(' ');
       cells +=
         `<button class="${cls}" data-day="${day}" aria-label="${short(day)}, ${state}"${future ? ' disabled' : ''}>` +
         (showM ? `<span class="m">${MON[d.getUTCMonth()]}</span>` : '') +
-        `<span class="n">${d.getUTCDate()}</span><span class="k">${icon(v)}</span></button>`;
+        `<span class="n">${d.getUTCDate()}</span>${icon(v)}</button>`;
     }
 
     html += `<div class="row">${cells}<div class="tot" aria-label="${r} rides, ${l} lifts">` +
-      `<span class="${r ? 'cr' : ''}">${r}</span> · <span class="${l ? 'cl' : ''}">${l}</span></div></div>`;
+      `<span class="cr">${icon('r')}${r}</span><span class="cl">${icon('l')}${l}</span></div></div>`;
   });
 
   grid.innerHTML = html;

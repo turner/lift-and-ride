@@ -15,10 +15,16 @@ footer {
   gap: 8px 20px;
   align-items: center;
 
+  span {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+
+  // a small marked day
   i {
-    display: inline-block;
-    vertical-align: middle;
-    margin-right: 6px;
+    padding: 4px;
+    border-radius: 5px;
   }
 }
 

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { choose, cycles, day, dayView, icons, label, loadApp, pressEscape, savedLog, tapOutside, totals } from './app.js';
+import { choose, cycles, day, dayView, fill, icons, label, loadApp, pressEscape, savedLog, tapOutside, totals } from './app.js';
 
 describe('tapping a day', () => {
   it('opens it, showing its date, day of cycle and current mark, and changes nothing', async () => {
@@ -113,6 +113,7 @@ describe('days after today', () => {
     await loadApp({ today: '2026-12-22', log: { '2026-12-21': 'r', '2026-12-23': 'r' } });
 
     expect(label('2026-12-23')).toBe('Dec 23, not yet');
+    expect(fill('2026-12-23')).toBeNull();
     expect(icons('2026-12-23')).toEqual([]);
     expect(totals()[0]).toBe('1 rides, 0 lifts');
     expect(savedLog()).toEqual({ '2026-12-21': 'r', '2026-12-23': 'r' });

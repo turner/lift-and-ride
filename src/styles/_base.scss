@@ -29,22 +29,14 @@ main {
 .cr { color: var(--orange); }
 .cl { color: var(--lift); }
 
-// Marks: ride = orange dot, lift = blue triangle
-.r {
-  width: 13px;
-  height: 13px;
-  border-radius: 50%;
-  background: var(--orange);
-}
+// Marks: ride = orange fill, lift = blue fill. An icon on the fill is cut out of it.
+.r, .l { color: var(--bg); }
+.r { background: var(--orange); }
+.l { background: var(--lift); }
 
-.l {
-  width: 15px;
-  height: 13px;
-  background: var(--lift);
-  clip-path: polygon(50% 0, 100% 100%, 0 100%);
-}
-
-@include mobile {
-  .r { width: 8px; height: 8px; }
-  .l { width: 9px; height: 8px; }
+// A mark's icon, in the colour of the text around it
+.icon {
+  display: block;
+  width: 14px;
+  height: 14px;
 }

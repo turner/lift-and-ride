@@ -19,6 +19,7 @@ $fs-small: 13px;
   --line: light-dark(#dcdad4, #353533);
   --orange: #e2571e;
   --lift: light-dark(#4f7f99, #7fa9bf);
+  --on-mark: #000; // small text on --orange or --lift; --bg is too faint there in light
 }
 
 :root[data-theme="light"] { color-scheme: light; }

@@ -15,11 +15,17 @@
 }
 
 .tot {
-  color: var(--mute);
-  white-space: nowrap;
+  display: flex;
+  justify-content: flex-end;
+  gap: 10px;
   font-size: $fs-small;
-  text-align: right;
   font-variant-numeric: tabular-nums;
+
+  span {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+  }
 
   @include mobile { display: none; }
 }
@@ -29,18 +35,16 @@
   aspect-ratio: 1;
   border: 1px solid var(--line);
   border-radius: 10px;
-  background: var(--panel);
-  color: var(--ink);
   font: inherit;
   cursor: pointer;
   position: relative;
   padding: 0;
   display: flex;
-  flex-direction: column;
   align-items: center;
   justify-content: center;
-  gap: 10px;
   transition: border-color 0.15s;
+
+  &:not(.r, .l) { background: var(--panel); }
 
   &:hover { border-color: var(--mute); }
 
@@ -74,15 +78,23 @@
     line-height: 1;
   }
 
-  // mark container
-  .k {
-    display: flex;
-    height: 13px;
-    align-items: center;
+  .icon {
+    width: 36%;
+    height: 36%;
+
+    @include mobile { display: none; }
   }
 
+  // a marked day, filled with its mark's colour (see _base.scss)
+  &.r, &.l {
+    border-color: transparent;
+    .n, .m { color: var(--on-mark); }
+
+    &:hover { border-color: var(--mute); }
+  }
   &.today {
-    border-color: var(--ink);
+    &, &:hover { border-color: var(--ink); }
+    &.r, &.l { box-shadow: 0 0 0 1px var(--ink); } // thicker, to stand out from a fill
 
     &::after {
       content: "";
@@ -98,9 +110,9 @@
 
   @include mobile {
     border-radius: 6px;
-    gap: 4px;
     .n { bottom: 4px; left: 5px; }
     .m { display: none; }
+    &.today::after { display: none; } // it would cover the date number
   }
 
   @media (prefers-reduced-motion: reduce) {

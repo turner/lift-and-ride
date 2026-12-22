@@ -10,6 +10,20 @@
   <link rel="apple-touch-icon" href="/apple-touch-icon.png">
 </head>
 <body>
+  <!-- The mark icons, drawn elsewhere with <use>, in the colour of the text around them. -->
+  <svg width="0" height="0" style="position:absolute" aria-hidden="true">
+    <!-- ride: a bicycle wheel, open and light -->
+    <symbol id="wheel" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+      <circle cx="12" cy="12" r="10.5"/>
+      <path d="M4.6 4.6 19.4 19.4M19.4 4.6 4.6 19.4"/>
+      <circle cx="12" cy="12" r="2" fill="currentColor" stroke="none"/>
+    </symbol>
+    <!-- lift: a barbell plate, dense and heavy -->
+    <symbol id="plate" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="8">
+      <circle cx="12" cy="12" r="7.25"/>
+    </symbol>
+  </svg>
+
   <main>
     <header>
       <h1>Lift &amp; Ride</h1>
@@ -19,8 +33,8 @@
 
     <footer>
       <div class="lg">
-        <span><i class="r"></i>Ride</span>
-        <span><i class="l"></i>Lift</span>
+        <span><i class="r"><svg class="icon" aria-hidden="true"><use href="#wheel"/></svg></i>Ride</span>
+        <span><i class="l"><svg class="icon" aria-hidden="true"><use href="#plate"/></svg></i>Lift</span>
         <span>Tap a day to open it</span>
       </div>
     </footer>

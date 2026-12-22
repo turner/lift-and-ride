@@ -52,8 +52,18 @@ export const savedLog = () => JSON.parse(localStorage.getItem(STORAGE_KEY))?.log
 export const day = (iso) => document.querySelector(`#grid [data-day="${iso}"]`);
 // How a day is announced, e.g. "Dec 3, lift".
 export const label = (iso) => day(iso).getAttribute('aria-label');
-// The icons drawn on a day: 'r' for a ride, 'l' for a lift.
-export const icons = (iso) => [...day(iso).querySelectorAll('i')].map((i) => i.className);
+// The icons drawn inside an element: 'wheel' for a ride, 'plate' for a lift.
+// Only counts icons the page really defines; a dangling reference draws nothing.
+export const iconsIn = (el) =>
+  [...el.querySelectorAll('svg use')]
+    .map((use) => use.getAttribute('href').slice(1))
+    .filter((id) => document.getElementById(id));
+export const icons = (iso) => iconsIn(day(iso));
+// The colour a day is filled with: 'orange', 'blue', or null when unfilled.
+export const fill = (iso) => {
+  const { classList } = day(iso);
+  return classList.contains('r') ? 'orange' : classList.contains('l') ? 'blue' : null;
+};
 // The cycles on screen, top to bottom, each as the list of its days.
 export const cycles = () =>
   [...document.querySelectorAll('#grid .row')].map((row) =>
