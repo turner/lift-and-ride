@@ -115,7 +115,7 @@
   [data-mark="l"][aria-pressed="true"] { background: var(--lift); }
 }
 
-// The page behind the sheet stays put
+// The page behind the sheet, or the menu, stays put
 @include mobile {
-  html:has(#day[open]) { overflow: hidden; }
+  html:has(dialog[open]) { overflow: hidden; }
 }

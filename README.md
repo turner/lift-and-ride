@@ -24,17 +24,19 @@ src/
     dates.js            UTC ISO-date helpers
     state.js            the log, saved in localStorage
     cycles.js           which cycles are on screen; a day's place in its cycle
+    last-export.js      the day of the last export, saved apart from the log
     render.js           renders the list of cycles
     day-view.js         the dialog that opens a day: choose, dismiss, swipe
+    menu.js             the menu: export, import, last export, legend
   styles/
     main.scss           imports the partials below
     _tokens.scss        colours, type, breakpoint mixin
     _font.scss          Inter, bundled with the app
     _base.scss          reset, body, marks
-    _header.scss        title
+    _header.scss        title strip, message, menu button
     _grid.scss          rows and day cells
     _day.scss           the day view: card or bottom sheet
-    _footer.scss        legend, actions
+    _menu.scss          the menu's panel
 test/
   app.js                loads the real page with a pinned date and seeded log
   setup.js              gives every test a fresh app
@@ -61,8 +63,9 @@ old version while it fetches the new one; the launch after that shows the new ve
 
 ## Your data
 
-The log is stored only in the browser you use. Use **Export** to back it up, and
-**Import** to restore it or move it to another device. Import replaces the whole log.
+The log is stored only in the browser you use. In the menu, use **Export** to back it up, and
+**Import** to restore it or move it to another device. Import replaces the whole log. The
+menu also shows when you last exported from this browser.
 
 The Home Screen app keeps its own log, separate from Safari's, and removing its icon erases
 that log. Export first.

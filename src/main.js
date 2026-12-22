@@ -1,8 +1,10 @@
 import './styles/main.scss';
 import { TODAY } from './js/dates.js';
 import { countMarks, exportLog, parseLog, replaceLog, setMark } from './js/state.js';
+import { recordExport } from './js/last-export.js';
 import { render } from './js/render.js';
 import { openDay } from './js/day-view.js';
+import './js/menu.js';
 
 const $ = (id) => document.getElementById(id);
 const grid = $('grid');
@@ -25,12 +27,19 @@ grid.addEventListener('click', (e) => {
   });
 });
 
+// Today is in the first cycle, at the top of the list.
+$('to-today').onclick = () => {
+  const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  window.scrollTo({ top: 0, behavior: still ? 'auto' : 'smooth' });
+};
+
 $('export').onclick = () => {
   const url = URL.createObjectURL(new Blob([exportLog()], { type: 'application/json' }));
   const a = document.createElement('a');
   a.href = url;
   a.download = `lift-and-ride-${TODAY}.json`;
   a.click();
+  recordExport();
   setTimeout(() => URL.revokeObjectURL(url), 1000);
 };
 

@@ -11,4 +11,14 @@ describe('export', () => {
     expect(file.name).toBe('lift-and-ride-2026-12-20.json');
     expect(JSON.parse(file.text)).toEqual({ version: 1, log });
   });
+
+  it('leaves the last-export date out of the file', async () => {
+    const log = { '2026-12-01': 'r' };
+    await loadApp({ today: '2026-12-20', log });
+    await exportFile();
+
+    const second = await exportFile();
+
+    expect(JSON.parse(second.text)).toEqual({ version: 1, log });
+  });
 });

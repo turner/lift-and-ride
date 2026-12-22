@@ -1,11 +1,96 @@
+@use "tokens" as *;
+
+// Pinned to the top, the full width of the page, with its contents in line with main
 header {
-  margin-bottom: clamp(24px, 4vw, 44px);
+  position: sticky;
+  top: 0;
+  z-index: 1; // over the days, which are positioned
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  padding: calc(10px + env(safe-area-inset-top)) $gutter 10px;
+  background: var(--bg);
+  border-bottom: 1px solid var(--line);
+
+  // No strip on a phone: it is empty but for a message
+  @include mobile {
+    display: block;
+    padding: 0;
+    background: none;
+    border: 0;
+  }
+}
+
+// Something focused under the strip, or under the floating button, scrolls clear
+html {
+  scroll-padding-top: 80px;
+
+  @include mobile {
+    scroll-padding: calc(8px + env(safe-area-inset-top)) 0 calc($float-bottom + $touch + 8px);
+  }
 }
 
 h1 {
   margin: 0;
-  font-size: clamp(32px, 5vw, 44px);
+  font-size: 24px;
   line-height: 1.05;
   font-weight: 600;
   letter-spacing: -0.02em;
+
+  button {
+    padding: 0;
+    border: 0;
+    background: none;
+    color: inherit;
+    font: inherit;
+    letter-spacing: inherit;
+    cursor: pointer;
+  }
+
+  @include mobile { display: none; }
+}
+
+// The latest message stays in view however far the list is scrolled
+#msg {
+  width: 100%;
+  margin: 0;
+  font-size: $fs-small;
+
+  @include mobile {
+    &:not(:empty) {
+      padding: calc(8px + env(safe-area-inset-top)) $gutter 8px;
+      @include translucent;
+    }
+  }
+}
+
+#menu-button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 60px;
+  height: $touch;
+  padding: 0;
+  border: 1px solid var(--line);
+  border-radius: calc($touch / 2);
+  background: var(--panel);
+  color: var(--ink);
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+
+  @media (hover: hover) {
+    &:hover { border-color: var(--mute); }
+  }
+
+  // Floats over the list, within reach of a thumb
+  @include mobile {
+    position: fixed;
+    right: $gutter;
+    bottom: $float-bottom;
+    @include translucent;
+    box-shadow: $float-shadow;
+
+    &:active { opacity: 0.6; }
+  }
 }
