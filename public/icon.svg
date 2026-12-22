@@ -1,7 +1,22 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
-  <!-- The two marks: ride (dot) and lift (triangle). Kept inside the central
-       80% circle, so platforms can crop the corners. -->
+  <!-- The two marks: ride (a bicycle wheel) and lift (a flexed arm), as in
+       index.html, but with a larger hub and eight thicker spokes in place of sixteen
+       thin ones, which blur at Home Screen size. Kept inside the central 80% circle, so platforms
+       can crop the corners. -->
   <rect width="512" height="512" fill="#efeeea"/>
-  <circle cx="171" cy="256" r="70" fill="#e2571e"/>
-  <path d="M341 186 422 326H260Z" fill="#4f7f99"/>
+  <g transform="translate(160 256) scale(7.2)" fill="none" stroke="#e2571e">
+    <circle r="10.5" stroke-width="3"/>
+    <path stroke-width="1" d="M-10 0H10M0-10V10M-7.07-7.07 7.07 7.07M7.07-7.07-7.07 7.07"/>
+    <circle r="2.4" fill="#e2571e" stroke="none"/>
+  </g>
+  <!-- The arm is adapted from Twemoji's 1F4AA, (c) Twitter, Inc and other
+       contributors, CC BY 4.0 (creativecommons.org/licenses/by/4.0), here in a
+       single colour, the line of its biceps cut out. -->
+  <mask id="arm-line" maskUnits="userSpaceOnUse" x="0" y="0" width="36" height="36">
+    <rect width="36" height="36" fill="#fff"/>
+    <path d="M20.63 32.078c-3.16-.332-5.628-1.881-5.767-1.97a1 1 0 0 1 1.075-1.687c.04.025 4.003 2.492 7.846 1.467c2.125-.566 3.867-2.115 5.177-4.601a1 1 0 0 1 1.77.932c-1.585 3.006-3.754 4.893-6.447 5.606c-1.257.332-2.502.374-3.654.253"/>
+  </mask>
+  <g transform="translate(258 168) scale(5.1)" fill="#4f7f99">
+    <path mask="url(#arm-line)" d="M12.804 22.277a9 9 0 0 0-.206-.973c-.62-2.223-1.14-3.164-.918-5.494c.29-1.584.273-4.763 4.483-4.268c1.112.131 2.843.927 3.834.91c.567-.01.98-1.157 1.017-1.539c.051-.526-.865-1.42-1.248-1.554a94 94 0 0 0-2.681-.824c-1.039-.301-.985-1.705-1.051-2.205a.6.6 0 0 1 .294-.591c.21-.124.375-.008.579.125l.885.648c.497.426-.874 1.24-.503 1.376c0 0 1.755.659 2.507.796c.412.075 1.834-1.529 1.917-2.47c.065-.74-3.398-4.083-5.867-5.381c-.868-.456-1.377-.721-1.949-.694c-.683.032-.898.302-1.748 1.03C8.302 4.46 4.568 11.577 4.02 13.152c-2.246 6.461-2.597 9.865-2.677 11.788a21 21 0 0 0-.076 1.758c.065 0-1 5 0 6s5.326 1 5.326 1c10 3.989 28.57 2.948 28.57-7.233c0-12.172-18.813-10.557-22.359-4.188"/>
+  </g>
 </svg>
