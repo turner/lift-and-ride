@@ -1,0 +1,81 @@
+// Styles for the icon-size lab. The rows copy _grid.scss as it is on a phone.
+@use "../src/styles/tokens" as *;
+
+* { box-sizing: border-box; min-width: 0; }
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--ink);
+  font: 16px/1.5 $font-stack;
+  -webkit-font-smoothing: antialiased;
+  -webkit-text-size-adjust: 100%;
+}
+button { font: inherit; color: inherit; padding: 0; touch-action: manipulation; -webkit-tap-highlight-color: transparent; }
+
+main {
+  max-width: 430px; // on a wider screen, preview a phone-width column
+  margin: 0 auto;
+  padding: calc(16px + env(safe-area-inset-top)) $margin-list 240px;
+}
+// As in _grid.scss on a phone
+.cycle {
+  display: grid;
+  grid-template-columns: repeat(9, minmax(0, 1fr));
+  gap: 4px;
+  margin-bottom: 16px;
+
+  h2 {
+    grid-column: 1 / -1;
+    margin: 0;
+    color: var(--mute);
+    font-size: $fs-small;
+    font-weight: 500;
+    letter-spacing: 0.02em;
+    text-transform: uppercase;
+    font-variant-numeric: tabular-nums;
+  }
+}
+.d {
+  position: relative;
+  aspect-ratio: 1;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  background: none;
+
+  &.r { color: var(--orange); border-color: transparent; --size: var(--wheel); }
+  &.l { color: var(--lift); border-color: transparent; --size: var(--arm); }
+  &.today { border-color: var(--ink); --size: var(--today); }
+
+  // Centred on the tile's outer edges, and free to spill past them
+  svg {
+    position: absolute;
+    inset: -1px;
+    margin: auto;
+    width: calc(100% + 2px);
+    height: calc(100% + 2px);
+    scale: var(--size);
+  }
+}
+
+// Lab controls: deliberately unlike the design being judged
+#controls {
+  position: fixed;
+  inset: auto 0 0;
+  max-width: 430px;
+  margin: 0 auto;
+  padding: 10px 12px calc(10px + env(safe-area-inset-bottom));
+  background: #222;
+  color: #fff;
+  font: 12px/1.4 ui-monospace, Menlo, monospace;
+
+  button { background: #444; border: 1px solid #666; border-radius: 4px; height: 36px; }
+  [aria-pressed="true"] { background: #fff; color: #000; }
+}
+#presets { display: flex; gap: 6px; margin: 10px 0; button { flex: 1; } }
+#steppers {
+  display: grid;
+  gap: 6px;
+
+  div { display: grid; grid-template-columns: 1fr 60px 60px 60px; align-items: center; }
+  output { text-align: center; }
+}

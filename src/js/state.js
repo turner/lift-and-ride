@@ -52,9 +52,6 @@ export const markOn = (day) => log[day] || '';
 
 export const countMarks = () => Object.keys(log).length;
 
-// The first marked day, or undefined if the log is empty.
-export const earliestMarkedDay = () => Object.keys(log).sort()[0];
-
 // Sets a day's mark; '' clears it, making the day rest.
 export function setMark(day, mark) {
   if (mark) log[day] = mark;

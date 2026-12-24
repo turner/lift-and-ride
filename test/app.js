@@ -101,13 +101,6 @@ export const cycles = () =>
 // Each cycle's heading, top to bottom. The styles, which tests don't load, put it in capitals.
 export const headings = () =>
   [...document.querySelectorAll('#grid .cycle h2')].map((h) => h.textContent);
-// Each cycle's totals, top to bottom, as announced, e.g. "2 rides, 3 lifts", or
-// null where it shows none. Without a role, assistive technology may ignore the label.
-export const totals = () =>
-  [...document.querySelectorAll('#grid .cycle')].map((cycle) => {
-    const tot = cycle.querySelector('.tot');
-    return tot && (tot.getAttribute('role') === 'img' ? tot.getAttribute('aria-label') : 'unannounced');
-  });
 export const button = (name) =>
   [...document.querySelectorAll('button')].find((b) => b.textContent.trim() === name);
 // The day view as the athlete sees it, or null when no day is open.
@@ -132,7 +125,6 @@ export const menu = () => {
   if (!panel) return null;
   return {
     actions: [...panel.querySelectorAll('button')].map((b) => b.textContent.trim()),
-    legend: [...panel.querySelectorAll('.legend span')].map((s) => [s.textContent.trim(), ...iconsIn(s)]),
     lastExport: panel.querySelector('#last-export').textContent,
   };
 };

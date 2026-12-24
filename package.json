@@ -5,6 +5,7 @@
   "type": "module",
   "scripts": {
     "dev": "vite",
+    "lab": "vite build -c lab/vite.config.js && vite preview -c lab/vite.config.js --host --port 4180 --strictPort",
     "build": "vite build",
     "preview": "vite preview",
     "test": "vitest run"

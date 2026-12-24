@@ -4,14 +4,13 @@ import {
 } from './app.js';
 
 describe('menu', () => {
-  it('opens with export, import and the legend', async () => {
+  it('opens with export and import', async () => {
     await loadApp({ today: '2026-12-20' });
     expect(menu()).toBeNull();
 
     menuButton().click();
 
     expect(menu().actions).toEqual(['Export', 'Import']);
-    expect(menu().legend).toEqual([['Ride', 'wheel'], ['Lift', 'arm'], ['Tap a day to open it']]);
   });
 
   it.each([

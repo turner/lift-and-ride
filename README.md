@@ -12,6 +12,7 @@ npm run dev      # dev server with hot reload
 npm run build    # production build → dist/
 npm run preview  # serve dist/ locally
 npm test         # whole-app tests (Vitest + happy-dom)
+npm run lab      # icon-size lab, served to phones on the same network
 ```
 
 ## Layout
@@ -29,20 +30,21 @@ src/
     render.js           renders the list of cycles, and adds earlier ones to it
     scroll.js           adds cycles near the end of the list; back to today
     day-view.js         the dialog that opens a day: choose, dismiss, swipe
-    menu.js             the menu: export, import, last export, legend
+    menu.js             the menu: export, import, last export
   styles/
     main.scss           imports the partials below
     _tokens.scss        colours, type, shared sizes and mixins
     _font.scss          Inter, bundled with the app
     _base.scss          reset, page, marks
     _header.scss        title strip, message, menu and Today buttons
-    _grid.scss          cycle headings, totals and day cells
+    _grid.scss          cycle headings and day cells
     _day.scss           the day view: card or bottom sheet
     _menu.scss          the menu's panel
 test/
   app.js                loads the real page with a pinned date and seeded log
   setup.js              gives every test a fresh app
   *.test.js             drive the page by clicks, scrolls and files; no internal imports
+lab/                    a page for trying icon sizes on a phone; not part of the app or its build
 ```
 
 See `GLOSSARY.md` for terms and `docs/adr/` for decisions.
