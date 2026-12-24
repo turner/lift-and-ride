@@ -1,10 +1,9 @@
 @use "tokens" as *;
 
-// One cycle: its heading above its nine days, with its totals in a tenth column,
-// or on narrow screens at the right of the heading.
+// One cycle: its heading above its nine days.
 .cycle {
   display: grid;
-  grid-template-columns: repeat(9, minmax(0, 128px)) 80px;
+  grid-template-columns: repeat(9, minmax(0, 128px));
   gap: 8px;
   align-items: center;
   justify-content: center;
@@ -29,105 +28,50 @@
   }
 }
 
-.tot {
-  grid-area: 2 / 10;
-  display: flex;
-  justify-content: flex-end;
-  gap: 10px;
-  font-size: $fs-small;
-  font-variant-numeric: tabular-nums;
-
-  span {
-    display: flex;
-    align-items: center;
-    gap: 4px;
-  }
-
-  @include mobile {
-    grid-area: 1 / 1 / auto / -1; // shares the heading's line
-    .icon { width: 16px; height: 16px; }
-  }
-}
-
-// A single day cell
+// A single day: an outline, holding its mark's icon if it has one. On a phone the
+// icon takes the outline's place, except today's.
 .d {
+  --icon: 0.66; // the icon's width, as a share of the day's
+  position: relative;
   aspect-ratio: 1;
+  padding: 0;
   border: 1px solid var(--line);
   border-radius: 10px;
-  background: var(--panel);
-  font: inherit;
+  background: none;
   cursor: pointer;
-  position: relative;
-  padding: 0;
-  display: flex;
-  align-items: flex-start;
-  justify-content: center;
   transition: border-color 0.15s;
 
-  &:hover { border-color: var(--mute); }
+  // Not on a phone, where a tapped day would stay hovered
+  @media (hover: hover) {
+    &:hover { border-color: var(--mute); }
+  }
 
   // days after today
   &:disabled {
-    background: none;
     border-color: var(--line);
     cursor: default;
-    .date { opacity: 0.55; }
   }
 
-  // day number
-  .date {
-    position: absolute;
-    bottom: 8px;
-    left: 10px;
-    line-height: 1;
-    color: var(--mute);
-    font-size: $fs-small;
-    font-weight: 400;
-    font-variant-numeric: tabular-nums;
-  }
-
+  // Measured from the outline's outer edge, 1px outside the box that 100% refers to
   .icon {
-    width: min(75%, 100% - 28px); // as large as fits above the date
-    height: auto;
-    margin-top: 6px;
-    aspect-ratio: 1;
-
-    @include mobile { display: none; }
+    position: absolute;
+    inset: -1px;
+    margin: auto;
+    width: calc(var(--icon) * (100% + 2px));
+    height: calc(var(--icon) * (100% + 2px));
   }
 
-  // Too small for an icon, a marked day is filled with its mark's colour instead
-  @include mobile {
-    &.r, &.l {
-      border-color: transparent;
-      background: currentColor;
-      .date { color: var(--on-mark); }
-    }
-  }
-
-  &.today {
-    &, &:hover { border-color: var(--ink); }
-
-    @include mobile {
-      &.r, &.l { box-shadow: 0 0 0 1px var(--ink); } // thicker, to stand out from a fill
-    }
-
-    &::after {
-      content: "";
-      position: absolute;
-      top: 9px;
-      right: 9px;
-      width: 6px;
-      height: 6px;
-      border-radius: 50%;
-      background: var(--ink);
-    }
-  }
-
+  // As large as they go without neighbours seeming to touch; chosen by trying
+  // them on a phone (#24), in lab/
   @include mobile {
     border-radius: 6px;
-    .date { bottom: 4px; left: 5px; }
-    &.today::after { display: none; } // on the narrowest phones it covers the date number
+    &.r, &.l { border-color: transparent; }
+    &.r { --icon: 1; }
+    &.l { --icon: 0.94; }
+    &.today { --icon: 0.76; }
   }
+
+  &.today, &.today:hover { border-color: var(--ink); }
 
   @media (prefers-reduced-motion: reduce) {
     transition: none;

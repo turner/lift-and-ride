@@ -1,4 +1,4 @@
-// The menu: a modal dialog holding export, import, the last-export line and the legend.
+// The menu: a modal dialog holding export, import and the last-export line.
 import { TODAY, daysBetween } from './dates.js';
 import { lastExport } from './last-export.js';
 
