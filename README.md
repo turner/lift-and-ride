@@ -2,7 +2,7 @@
 
 A ride/lift log built on nine-day cycles, in one list, newest first, that
 scrolls back without end. Live at
-https://turner.github.io/lift-and-ride/.
+https://liftandride.com/.
 
 Vite + Sass, no framework.
 
@@ -52,7 +52,9 @@ See `GLOSSARY.md` for terms and `docs/adr/` for decisions.
 ## Deployment
 
 Every push to `main` is built and published to GitHub Pages by
-`.github/workflows/deploy.yml`. The `base` in `vite.config.js` must match the repo name.
+`.github/workflows/deploy.yml`. The custom domain, `liftandride.com`, is set in the repo's
+Pages settings, and its DNS is at Pair Domains. The `base` in `vite.config.js` is `/` because
+the site is at the root of that domain; without the domain it would have to be the repo name.
 
 ## Home Screen and offline
 
