@@ -2,9 +2,9 @@ import { defineConfig } from 'vite';
 import { VitePWA } from 'vite-plugin-pwa';
 
 export default defineConfig({
-  // GitHub Pages serves this repo at https://turner.github.io/lift-and-ride/,
-  // so built asset URLs need that prefix. The manifest and service worker use it too.
-  base: '/lift-and-ride/',
+  // GitHub Pages serves this repo at the root of https://liftandride.com/.
+  // The manifest and service worker use this path too.
+  base: '/',
   plugins: [
     // Caches the whole build, so the app opens with no network. A launch that
     // finds a new deploy caches it in the background; the next launch shows it.
