@@ -1,3 +1,7 @@
+---
+status: superseded by ADR-0002
+---
+
 # The log lives only in the browser
 
 The app is a static site on GitHub Pages, and the log is kept in the browser's `localStorage` with no backend, sign-in or sync. Moving the log between devices, or backing it up, is done by exporting and importing a JSON file. We chose this over a hosted database because the app has a single user, and sync would add accounts and a service to maintain.
