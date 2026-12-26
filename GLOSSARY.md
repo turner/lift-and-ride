@@ -19,3 +19,11 @@ _Avoid_: Empty, blank, skipped
 **Log**:
 The complete collection of marks, across all cycles.
 _Avoid_: State, data, history
+
+**Check-in**:
+The gym's record of one arrival. A day with any check-ins counts as one lift.
+_Avoid_: Visit, session
+
+**Backfill**:
+Adding marks for past days from outside records: rides from Strava, lifts from check-ins. When a day has both, the mark is the lift.
+_Avoid_: Bootstrap, import, sync
