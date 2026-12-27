@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<!-- A test of reading and writing a private GitHub repo from a phone (#27). Not part of the app or its build. -->
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="Log test">
+  <title>Lab · log test</title>
+  <style>
+    :root { color-scheme: light dark; }
+    body { font: 17px/1.4 -apple-system, system-ui, sans-serif; max-width: 34rem; margin: 0 auto;
+      padding: calc(env(safe-area-inset-top) + 16px) 16px 40px; }
+    h1 { font-size: 24px; margin: 0; }
+    input, button { font: inherit; box-sizing: border-box; width: 100%; min-height: 48px;
+      margin-top: 10px; border-radius: 12px; border: 1px solid #8886; padding: 0 14px; }
+    button { background: #0a7aff; color: #fff; border: 0; font-weight: 600; }
+    button.plain { background: #8883; color: inherit; }
+    button:disabled { opacity: .5; }
+    ul { list-style: none; padding: 0; }
+    li { padding: 8px 0; border-bottom: 1px solid #8884; overflow-wrap: anywhere; }
+  </style>
+</head>
+<body>
+  <h1>Log test</h1>
+  <p id="where"></p>
+  <p id="key-state"></p>
+  <form id="key-form">
+    <input id="key" type="password" placeholder="Paste the GitHub key" aria-label="GitHub key"
+      autocomplete="off" autocapitalize="off" spellcheck="false">
+    <button>Save key</button>
+  </form>
+  <button id="run">Run the checks</button>
+  <button id="read" class="plain">Read the file</button>
+  <button id="offline" class="plain">Check with no network</button>
+  <button id="forget" class="plain">Forget the key</button>
+  <ul id="results" aria-live="polite"></ul>
+  <script type="module" src="./log.js"></script>
+</body>
+</html>

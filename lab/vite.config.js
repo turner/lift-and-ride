@@ -4,5 +4,5 @@ import { defineConfig } from 'vite';
 export default defineConfig({
   base: './',
   publicDir: false,
-  build: { outDir: 'dist-lab', rollupOptions: { input: 'lab/icons.html' } },
+  build: { outDir: 'dist-lab', rollupOptions: { input: ['lab/icons.html', 'lab/log.html'] } },
 });
