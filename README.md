@@ -24,13 +24,15 @@ src/
   main.js               entry: imports styles, wires events
   js/
     dates.js            UTC ISO-date helpers
-    state.js            the log, saved in localStorage
+    state.js            this device's log, saved in localStorage; merges two logs
+    github.js           reads and writes the shared log through GitHub's API
+    sync.js             keeps this device's log and the shared log in step
     cycles.js           where cycles start; a day's place in its cycle
-    last-export.js      the day of the last export, saved apart from the log
     render.js           renders the list of cycles, and adds earlier ones to it
     scroll.js           adds cycles near the end of the list; back to today
     day-view.js         the dialog that opens a day: choose, dismiss, swipe
-    menu.js             the menu: export, import, last export
+    menu.js             the menu: connect, export, last sync
+    connect.js          the dialog for pasting a key
   styles/
     main.scss           imports the partials below
     _tokens.scss        colours, type, shared sizes and mixins
@@ -40,10 +42,12 @@ src/
     _grid.scss          cycle headings and day cells
     _day.scss           the day view: card or bottom sheet
     _menu.scss          the menu's panel
+    _connect.scss       the connect view
 test/
   app.js                loads the real page with a pinned date and seeded log
+  github.js             stands in for GitHub's API
   setup.js              gives every test a fresh app
-  *.test.js             drive the page by clicks, scrolls and files; no internal imports
+  *.test.js             drive the page by clicks and scrolls; no internal imports
 lab/                    a page for trying icon sizes on a phone; not part of the app or its build
 ```
 
@@ -67,11 +71,47 @@ time, so test offline behaviour with `npm run build && npm run preview`, not `np
 After a deploy, open the app online and leave it open for a few seconds. It still shows the
 old version while it fetches the new one; the launch after that shows the new version.
 
-## Your data
+## The shared log
 
-The log is stored only in the browser you use. In the menu, use **Export** to back it up, and
-**Import** to restore it or move it to another device. Import replaces the whole log. The
-menu also shows when you last exported from this browser.
+The phone and the desktop show the same log. It is kept as `log.json` in a private GitHub
+repo, `turner/lift-and-ride-log`, which the app reads and writes through GitHub's API. See
+`docs/adr/0002-log-is-shared-through-a-private-github-repo.md`.
 
-The Home Screen app keeps its own log, separate from Safari's, and removing its icon erases
-that log. Export first.
+To connect a device:
+
+1. On GitHub, create a fine-grained personal access token that covers only that repo, with
+   **Contents: read and write**. This is the key. Never commit it or put it in an issue.
+2. In the app, open the menu, choose **Connect…** and paste the key.
+
+Connect the device with the main log first: its log becomes the shared log. On every later
+device, the shared log replaces the device's own, after a confirmation. Safari and the Home
+Screen app store things separately, so each needs the key.
+
+Each device keeps a working copy, and marks are saved there first. With no network they wait,
+and are sent when the network returns or the app is next opened. The app checks for changes
+when it opens, when you return to it, and when the network comes back; the menu shows when it
+last synced. If two devices change the same day, the latest change wins, by the devices'
+clocks.
+
+A key lasts a year at most. When it expires, the app says so. Create another and choose
+**New key…** in the menu; marks waiting to be sent are kept.
+
+### The file
+
+```json
+{
+  "version": 1,
+  "log": { "2026-12-01": "r", "2026-12-03": "l" },
+  "changed": { "2026-12-03": "2026-12-03T18:20:00.000Z", "2026-12-04": "2026-12-05T07:10:00.000Z" }
+}
+```
+
+`log` holds the marks: `r` is a ride and `l` a lift. `changed` holds when each day last
+changed. A day in `changed` but not in `log` was cleared. A mark from before changes were
+recorded has no time, and loses to any change that has one.
+
+## Backups
+
+The log repo's history holds every earlier version. **Export** in the menu also downloads the
+marks as a file. A device that isn't connected keeps its log only in that browser, and
+removing the Home Screen icon erases it, so export or connect first.

@@ -1,5 +1,5 @@
-import { describe, expect, it, vi } from 'vitest';
-import { STORAGE_KEY, button, choose, cycles, day, dayView, colour, icons, label, loadApp, message, savedLog, scrollToEnd } from './app.js';
+import { describe, expect, it } from 'vitest';
+import { STORAGE_KEY, blockStorage, button, choose, cycles, day, dayView, colour, icons, label, loadApp, message, savedLog, scrollToEnd } from './app.js';
 
 describe('choosing a mark', () => {
   it.each([
@@ -86,7 +86,7 @@ describe('the saved log', () => {
 describe('a save the browser refuses', () => {
   it('is reported, so the athlete knows to export', async () => {
     await loadApp({ today: '2026-12-20' });
-    vi.spyOn(localStorage, 'setItem').mockImplementation(() => { throw new Error('QuotaExceededError'); });
+    blockStorage();
 
     choose('2026-12-18', 'Ride');
 

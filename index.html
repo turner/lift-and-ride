@@ -49,15 +49,27 @@
   <main>
     <div id="grid"></div>
     <div id="grid-end"></div>
-    <input type="file" id="file" accept=".json,application/json" hidden>
   </main>
 
   <dialog id="menu" aria-label="Menu">
     <div class="panel" tabindex="-1">
+      <button id="connect-button"></button>
       <button id="export">Export</button>
-      <button id="import">Import</button>
-      <p id="last-export"></p>
+      <p id="last-sync"></p>
     </div>
+  </dialog>
+
+  <dialog id="connect" aria-labelledby="connect-title">
+    <form class="panel">
+      <h2 id="connect-title">Connect to the shared log</h2>
+      <label for="key">Paste the GitHub key for your log’s repo. It is kept on this device.</label>
+      <input id="key" type="password" autocomplete="off" autocapitalize="off" spellcheck="false">
+      <p id="connect-error" role="alert"></p>
+      <div class="actions">
+        <button type="button" id="connect-cancel">Cancel</button>
+        <button type="submit">Connect</button>
+      </div>
+    </form>
   </dialog>
 
   <dialog id="day" aria-labelledby="day-title">

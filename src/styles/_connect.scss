@@ -1,0 +1,81 @@
+@use "tokens" as *;
+
+// The connect view: a centred card, or on narrow screens one near the top, clear of
+// the keyboard, as an iOS alert is.
+#connect {
+  width: 360px;
+  max-width: calc(100% - 32px);
+  padding: 0;
+  border: 0;
+  border-radius: 16px;
+  background: var(--panel);
+  color: var(--ink);
+
+  &::backdrop { background: rgb(0 0 0 / 0.4); }
+
+  @include mobile { margin-top: calc(48px + env(safe-area-inset-top)); }
+
+  .panel { padding: 24px; }
+
+  h2 {
+    margin: 0 0 8px;
+    font-size: 16px;
+    font-weight: 600;
+  }
+
+  label {
+    display: block;
+    font-size: $fs-small;
+  }
+
+  input {
+    width: 100%;
+    height: $touch;
+    margin-top: 16px;
+    padding: 0 12px;
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    background: var(--bg);
+    color: inherit;
+    font: inherit; // at 16px, or iOS zooms in on it
+  }
+
+  #connect-error {
+    margin: 0;
+    font-size: $fs-small;
+
+    &:not(:empty) { margin-top: 12px; }
+  }
+
+  .actions {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+    margin-top: 16px;
+  }
+
+  button {
+    height: $touch;
+    padding: 0;
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    background: none;
+    color: inherit;
+    font: inherit;
+    cursor: pointer;
+    -webkit-tap-highlight-color: transparent;
+
+    @media (hover: hover) {
+      &:hover { border-color: var(--mute); }
+    }
+
+    &:disabled { opacity: 0.5; }
+  }
+
+  [type="submit"] {
+    border-color: transparent;
+    background: var(--ink);
+    color: var(--bg);
+    font-weight: 600;
+  }
+}
