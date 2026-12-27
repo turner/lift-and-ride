@@ -20,6 +20,14 @@ _Avoid_: Empty, blank, skipped
 The complete collection of marks, across all cycles.
 _Avoid_: State, data, history
 
+**Shared log**:
+The one log that all connected devices keep in step with. Each device holds a working copy of it.
+_Avoid_: Remote, server, cloud, backup
+
+**Key**:
+What connects a device to the shared log. It is pasted once on each device, and expires.
+_Avoid_: Token, password, login
+
 **Check-in**:
 The gym's record of one arrival. A day with any check-ins counts as one lift.
 _Avoid_: Visit, session

@@ -1,16 +1,26 @@
 import { describe, expect, it, vi } from 'vitest';
 import {
-  exported, exportFile, importFile, loadApp, menu, menuButton, pressEscape, reloadApp, tap, tapOutside,
+  connect, loadApp, menu, menuButton, pressEscape, reloadApp, tap, tapOutside,
 } from './app.js';
+import { FakeGitHub } from './github.js';
 
 describe('menu', () => {
-  it('opens with export and import', async () => {
+  it('opens with connect and export', async () => {
     await loadApp({ today: '2026-12-20' });
     expect(menu()).toBeNull();
 
     menuButton().click();
 
-    expect(menu().actions).toEqual(['Export', 'Import']);
+    expect(menu().actions).toEqual(['Connect…', 'Export']);
+  });
+
+  it('offers a new key instead once connected', async () => {
+    await loadApp({ today: '2026-12-20' });
+    await connect();
+
+    menuButton().click();
+
+    expect(menu().actions).toEqual(['New key…', 'Export']);
   });
 
   it.each([
@@ -30,7 +40,7 @@ describe('menu', () => {
     await loadApp({ today: '2026-12-20' });
     menuButton().click();
 
-    document.getElementById('last-export').click();
+    document.getElementById('last-sync').click();
 
     expect(menu()).not.toBeNull();
   });
@@ -39,7 +49,7 @@ describe('menu', () => {
   it('still closes on a tap outside after its text is tapped', async () => {
     await loadApp({ today: '2026-12-20' });
     menuButton().click();
-    tap(document.getElementById('last-export'));
+    tap(document.getElementById('last-sync'));
 
     tapOutside();
 
@@ -47,55 +57,44 @@ describe('menu', () => {
   });
 });
 
-describe('the last-export line', () => {
-  const lastExport = () => {
+describe('the last-sync line', () => {
+  const lastSync = () => {
     menuButton().click();
-    const line = menu().lastExport;
+    const line = menu().lastSync;
     pressEscape();
     return line;
   };
 
-  it('reads "Never exported" before the first export', async () => {
-    await loadApp({ today: '2026-12-20', log: { '2026-12-01': 'r' } });
+  it('says when the device isn’t connected', async () => {
+    await loadApp({ today: '2026-12-20' });
 
-    expect(lastExport()).toBe('Never exported');
-  });
-
-  it('reads "Last exported today" once the log is exported', async () => {
-    await loadApp({ today: '2026-12-20', log: { '2026-12-01': 'r' } });
-
-    await exportFile();
-
-    expect(lastExport()).toBe('Last exported today');
+    expect(lastSync()).toBe('Not connected to the shared log');
   });
 
   it.each([
-    ['2026-12-20', 'Last exported today'],
-    ['2026-12-21', 'Last exported 1 day ago'],
-    ['2027-01-01', 'Last exported 12 days ago'],
-  ])('survives a reload: on %s it reads "%s"', async (today, line) => {
+    [0, 'Last synced just now'],
+    [60, 'Last synced 1 minute ago'],
+    [59 * 60, 'Last synced 59 minutes ago'],
+    [3 * 3600, 'Last synced 3 hours ago'],
+    [12 * 86400, 'Last synced 12 days ago'],
+    [-3600, 'Last synced just now'], // the clock was set back
+  ])('%s seconds after the last sync reads "%s"', async (seconds, line) => {
     await loadApp({ today: '2026-12-20' });
-    await exportFile();
+    await connect();
 
-    await reloadApp({ today });
+    vi.setSystemTime(Date.now() + seconds * 1000);
 
-    expect(lastExport()).toBe(line);
+    expect(lastSync()).toBe(line);
   });
 
-  it('is not changed by an import', async () => {
-    await loadApp({ today: '2026-12-20' });
+  it('counts from the last check that reached GitHub, even across a reload', async () => {
+    const github = new FakeGitHub();
+    await loadApp({ today: '2026-12-20', github });
+    await connect();
+    github.online = false;
 
-    await importFile(exported({ '2026-12-02': 'l' }));
+    await reloadApp({ today: '2026-12-22', github });
 
-    expect(lastExport()).toBe('Never exported');
-  });
-
-  it('still updates when the browser refuses to save it', async () => {
-    await loadApp({ today: '2026-12-20' });
-    vi.spyOn(localStorage, 'setItem').mockImplementation(() => { throw new Error('blocked'); });
-
-    await exportFile();
-
-    expect(lastExport()).toBe('Last exported today');
+    expect(lastSync()).toBe('Last synced 2 days ago');
   });
 });

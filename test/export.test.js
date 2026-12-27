@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { exportFile, loadApp } from './app.js';
+import { choose, exportFile, loadApp } from './app.js';
 
 describe('export', () => {
   it('downloads the whole log in a file named with today’s date', async () => {
@@ -12,13 +12,13 @@ describe('export', () => {
     expect(JSON.parse(file.text)).toEqual({ version: 1, log });
   });
 
-  it('leaves the last-export date out of the file', async () => {
-    const log = { '2026-12-01': 'r' };
-    await loadApp({ today: '2026-12-20', log });
-    await exportFile();
+  it('holds only days and marks, whatever else is saved with them', async () => {
+    await loadApp({ today: '2026-12-20', log: { '2026-12-01': 'r', '2026-12-02': 'l' } });
+    choose('2026-12-02', 'Rest');
+    choose('2026-12-03', 'Lift');
 
-    const second = await exportFile();
+    const file = await exportFile();
 
-    expect(JSON.parse(second.text)).toEqual({ version: 1, log });
+    expect(JSON.parse(file.text)).toEqual({ version: 1, log: { '2026-12-01': 'r', '2026-12-03': 'l' } });
   });
 });

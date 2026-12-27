@@ -12,12 +12,7 @@
   visibility: hidden;
   position: fixed;
   z-index: 1; // Safari drops a closed dialog from the top layer at once
-  width: 360px;
-  padding: 0;
-  border: 0;
-  border-radius: 16px;
-  background: var(--panel);
-  color: var(--ink);
+  @include card;
   // Dims the page. Safari can't fade ::backdrop out, but it can fade a shadow.
   box-shadow: 0 0 0 200vmax rgb(0 0 0 / 0);
   opacity: 0;
@@ -35,8 +30,6 @@
 
   // Still sliding away: a second tap must not choose again
   &:not([open]) { pointer-events: none; }
-
-  .panel { padding: 24px; }
 
   h2 {
     margin: 0 0 20px;
@@ -92,20 +85,8 @@
     align-items: center;
     justify-content: center;
     gap: 8px;
-    height: 56px;
-    padding: 0;
-    border: 1px solid var(--line);
-    border-radius: 10px;
-    background: none;
-    color: inherit;
-    font: inherit;
+    @include card-button(56px);
     font-weight: 500;
-    cursor: pointer;
-    -webkit-tap-highlight-color: transparent;
-
-    @media (hover: hover) {
-      &:hover { border-color: var(--mute); }
-    }
   }
 
   [data-mark="r"] .icon { color: var(--orange); }

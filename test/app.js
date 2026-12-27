@@ -1,8 +1,9 @@
 // Loads the real page for a test, the way the athlete gets it: browser
 // storage and the clock are set first, because the app reads today once at
 // load. Tests drive the result only through the DOM and browser APIs.
-import { expect, vi } from 'vitest';
+import { vi } from 'vitest';
 import page from '../index.html?raw';
+import { FakeGitHub, KEY } from './github.js';
 
 const body = page.match(/<body>([\s\S]*)<\/body>/)[1].replace(/<script[\s\S]*?<\/script>/g, '');
 
@@ -33,19 +34,38 @@ export const scrollToTop = () => scrolled(inCurrentCycle);
 // Scrolls down to the oldest cycle in the list so far.
 export const scrollToEnd = () => scrolled((el) => !inCurrentCycle(el));
 
-// Listeners the app put on `document`, which outlives each load.
-const documentListeners = [];
+// Listeners the app put on `document` and `window`, which outlive each load.
+const listeners = [];
+
+// Notes each listener added while `load` runs.
+async function noteListeners(load) {
+  const targets = [document, window];
+  const adds = targets.map((target) => target.addEventListener);
+  targets.forEach((target, i) => {
+    target.addEventListener = function (...args) {
+      listeners.push([target, args]);
+      return adds[i].apply(target, args);
+    };
+  });
+  try {
+    await load();
+  } finally {
+    targets.forEach((target, i) => { target.addEventListener = adds[i]; });
+  }
+}
 
 // today: 'YYYY-MM-DD'. log: { day: mark }, saved before the app loads.
-export async function loadApp({ today, log }) {
+// github: a FakeGitHub; without one, the app finds an empty one.
+export async function loadApp({ today, log, github }) {
   localStorage.clear();
   if (log !== undefined) localStorage.setItem(STORAGE_KEY, exported(log));
-  await reloadApp({ today });
+  await reloadApp({ today, github });
 }
 
 // Loads the page again, perhaps on a later day, with whatever it left in storage.
-export async function reloadApp({ today }) {
+export async function reloadApp({ today, github = new FakeGitHub() }) {
   unloadApp();
+  vi.stubGlobal('fetch', github.fetch);
   vi.useFakeTimers({ toFake: ['Date'] });
   const [y, m, d] = today.split('-').map(Number);
   vi.setSystemTime(new Date(y, m - 1, d, 12));
@@ -54,27 +74,31 @@ export async function reloadApp({ today }) {
   observers = [];
   vi.stubGlobal('IntersectionObserver', FakeIntersectionObserver);
   vi.resetModules();
-  const add = document.addEventListener;
-  document.addEventListener = function (...args) {
-    documentListeners.push(args);
-    return add.apply(this, args);
-  };
-  try {
-    await import('../src/main.js');
-  } finally {
-    document.addEventListener = add;
-  }
+  await noteListeners(() => import('../src/main.js'));
   scrollToTop();
+  await settled();
 }
 
 // Undoes loadApp, so the next test starts from a fresh app. Runs after every
 // test (see test/setup.js).
 export function unloadApp() {
-  for (const args of documentListeners.splice(0)) document.removeEventListener(...args);
+  for (const [target, args] of listeners.splice(0)) target.removeEventListener(...args);
   vi.useRealTimers();
   vi.restoreAllMocks();
   vi.unstubAllGlobals();
 }
+
+// Waits for the app to finish talking to GitHub, which answers at once.
+export const settled = () => new Promise((r) => setTimeout(r, 0));
+
+// Makes the browser refuse to save anything, until the end of the test.
+export const blockStorage = () => {
+  const real = localStorage;
+  vi.stubGlobal('localStorage', {
+    getItem: (key) => real.getItem(key),
+    setItem: () => { throw new Error('QuotaExceededError'); },
+  });
+};
 
 export const savedLog = () => JSON.parse(localStorage.getItem(STORAGE_KEY))?.log;
 
@@ -125,22 +149,22 @@ export const menu = () => {
   if (!panel) return null;
   return {
     actions: [...panel.querySelectorAll('button')].map((b) => b.textContent.trim()),
-    lastExport: panel.querySelector('#last-export').textContent,
+    lastSync: panel.querySelector('#last-sync').textContent,
   };
 };
 export const menuButton = () => document.querySelector('button[aria-label="Menu"]');
-// Opens the menu and picks one of its actions: 'Export' or 'Import'.
+// Opens the menu and picks one of its actions, e.g. 'Export'.
 const pick = (action) => {
   menuButton().click();
   button(action).click();
 };
-// Presses Escape on the open day or menu. The browser turns that into a cancel event
+// Presses Escape on the open dialog. The browser turns that into a cancel event
 // and then closes the dialog; happy-dom doesn't, so this does.
 export const pressEscape = () => {
   const view = document.querySelector('dialog[open]');
   if (view.dispatchEvent(new Event('cancel', { cancelable: true }))) view.close();
 };
-// Taps outside the open day or menu. The browser sends a tap on a dialog's backdrop
+// Taps outside the open dialog. The browser sends a tap on a dialog's backdrop
 // to the dialog itself.
 export const tapOutside = () => document.querySelector('dialog[open]').click();
 // Taps something inside the open day or menu.
@@ -164,25 +188,20 @@ export async function exportFile() {
   return { name, text: await blob.text() };
 }
 
-// Clicks Import and chooses a file holding `text`. The athlete's answer to the
-// confirmation is `answer`; returns the question asked, or null if none was.
-export async function importFile(text, { answer = true } = {}) {
+// The connect view as the athlete sees it, or null when it is closed.
+export const connectView = () => {
+  const view = document.querySelector('#connect[open]');
+  return view && { error: view.querySelector('[role=alert]').textContent };
+};
+// Picks Connect in the menu, or New key once connected, and pastes a key. The athlete's
+// answer to a confirmation is `answer`; returns the question asked, or null if none was.
+export async function connect(key = KEY, { answer = true } = {}) {
   let question = null;
   vi.stubGlobal('confirm', (q) => { question = q; return answer; });
-  const input = document.querySelector('input[type=file]');
-  const click = vi.spyOn(input, 'click').mockImplementation(() => {});
-  try {
-    pick('Import');
-    expect(click).toHaveBeenCalled();
-    Object.defineProperty(input, 'files', {
-      configurable: true,
-      value: [new File([text], 'lift-and-ride.json', { type: 'application/json' })],
-    });
-    input.dispatchEvent(new Event('change'));
-    await new Promise((r) => setTimeout(r, 0));
-  } finally {
-    click.mockRestore();
-    vi.unstubAllGlobals();
-  }
+  menuButton().click();
+  document.getElementById('connect-button').click();
+  document.getElementById('key').value = key;
+  document.querySelector('#connect form').dispatchEvent(new Event('submit', { cancelable: true }));
+  await settled();
   return question;
 }
