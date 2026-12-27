@@ -2,7 +2,8 @@
 // together, as { log, changed }:
 //   log      day → mark
 //   changed  day → when it last changed, in ISO form. A day here with no mark was
-//            cleared. Marks made before changes were recorded are not here.
+//            cleared. Marks made before changes were recorded, or by the
+//            backfill, are not here.
 // See docs/adr/0002.
 import { isDay } from './dates.js';
 

@@ -19,7 +19,7 @@ const PROBLEMS = {
 };
 
 // Calls GitHub, putting any problem in words, followed by `outcome`.
-async function shared(action, outcome) {
+async function explaining(action, outcome) {
   try {
     return await action();
   } catch (e) {
@@ -30,7 +30,7 @@ async function shared(action, outcome) {
 
 async function readLog(key) {
   const found = await readShared(key);
-  if (!found) throw new Stop('There is no shared log yet. Connect the device with the main log first.');
+  if (!found) throw new Stop('There is no shared log yet. Connect the device with the main log first. Nothing was added.');
   return found;
 }
 
@@ -53,7 +53,7 @@ async function addMarks(key, marks) {
   }
 }
 
-const days = (n) => `${n} ${n === 1 ? 'day' : 'days'}`;
+const countDays = (n) => `${n} ${n === 1 ? 'day' : 'days'}`;
 
 // Runs the program with the command's arguments. Throws a Stop when it can't go on.
 //   pdfText(path)      resolves to a PDF's text
@@ -68,7 +68,7 @@ export async function run(args, { pdfText, openBrowser, say, ask, askSecret }) {
   const clientId = await ask('Strava client ID: ');
   const secret = await askSecret('Strava client secret: ');
   const key = await askSecret('GitHub key: ');
-  const { log } = await shared(() => readLog(key), 'Nothing was added.');
+  const { log } = await explaining(() => readLog(key), 'Nothing was added.');
   const rides = await rideDays({ clientId, secret, openBrowser, from: FROM, to: TODAY });
 
   const marks = {}, both = [], differ = [];
@@ -86,16 +86,16 @@ export async function run(args, { pdfText, openBrowser, say, ask, askSecret }) {
     if (lines.length) say(['', heading, ...lines.map((line) => `  ${line}`)].join('\n'));
   };
   const count = Object.keys(marks).length;
-  list(`To add (${days(count)}):`, Object.entries(marks).map(([day, mark]) => `${full(day)}: ${NAMES[mark]}`));
+  list(`To add (${countDays(count)}):`, Object.entries(marks).map(([day, mark]) => `${full(day)}: ${NAMES[mark]}`));
   list('Both a ride and a lift, so added as a lift:', both.map(full));
   list('Left as they are, though the records differ:', differ);
   say('');
   if (!count) return say('Nothing to add.');
 
-  if (!/^y(es)?$/i.test((await ask(`Add ${days(count)} to the shared log? (y/n) `)).trim())) {
+  if (!/^y(es)?$/i.test((await ask(`Add ${countDays(count)} to the shared log? (y/n) `)).trim())) {
     return say('Nothing was added.');
   }
-  const added = await shared(() => addMarks(key, marks), 'Run this again to see what is still to add.');
-  say(`Added ${days(added.length)}.`);
+  const added = await explaining(() => addMarks(key, marks), 'Run this again to see what is still to add.');
+  say(`Added ${countDays(added.length)}.`);
   list('Not added, as the log changed since the list above:', Object.keys(marks).filter((day) => !added.includes(day)).map(full));
 }

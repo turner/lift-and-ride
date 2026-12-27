@@ -49,7 +49,7 @@ test/
   github.js             stands in for GitHub's API
   backfill.js           runs the backfill, with Strava, the terminal and the report made up
   setup.js              gives every test a fresh app
-  *.test.js             drive the page by clicks and scrolls; no internal imports
+  *.test.js             drive the page by clicks and scrolls, or run the backfill; no internal imports
 backfill/               the backfill program, run by hand; not part of the app or its build
   main.js               entry: the real terminal, browser and PDF reader
   run.js                compares the records with the shared log, asks, and writes
@@ -116,7 +116,7 @@ A key lasts a year at most. When it expires, the app says so. Create another and
 
 `log` holds the marks: `r` is a ride and `l` a lift. `changed` holds when each day last
 changed. A day in `changed` but not in `log` was cleared. A mark from before changes were
-recorded has no time, and loses to any change that has one. Times must be in exactly this
+recorded, or from the backfill, has no time, and loses to any change that has one. Times must be in exactly this
 form, in UTC with milliseconds, or the app refuses the file.
 
 ## Backfill
