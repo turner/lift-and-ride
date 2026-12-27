@@ -8,7 +8,8 @@
     "lab": "vite build -c lab/vite.config.js && vite preview -c lab/vite.config.js --host --port 4180 --strictPort",
     "build": "vite build",
     "preview": "vite preview",
-    "test": "vitest run"
+    "test": "vitest run",
+    "backfill": "node --disable-warning=ExperimentalWarning backfill/main.js"
   },
   "devDependencies": {
     "@fontsource-variable/inter": "^5.3.2",

@@ -13,6 +13,7 @@ npm run build    # production build → dist/
 npm run preview  # serve dist/ locally
 npm test         # whole-app tests (Vitest + happy-dom)
 npm run lab      # icon-size lab, served to phones on the same network
+npm run backfill -- <report.pdf>  # add past rides and lifts to the shared log
 ```
 
 ## Layout
@@ -46,8 +47,15 @@ src/
 test/
   app.js                loads the real page with a pinned date and seeded log
   github.js             stands in for GitHub's API
+  backfill.js           runs the backfill, with Strava, the terminal and the report made up
   setup.js              gives every test a fresh app
-  *.test.js             drive the page by clicks and scrolls; no internal imports
+  *.test.js             drive the page by clicks and scrolls, or run the backfill; no internal imports
+backfill/               the backfill program, run by hand; not part of the app or its build
+  main.js               entry: the real terminal, browser and PDF reader
+  run.js                compares the records with the shared log, asks, and writes
+  check-ins.js          reads the days in the gym's check-in report
+  strava.js             reads the days with rides from Strava's API
+  stop.js               the error that ends the program with a message
 lab/                    a page for trying icon sizes on a phone; not part of the app or its build
 ```
 
@@ -108,8 +116,28 @@ A key lasts a year at most. When it expires, the app says so. Create another and
 
 `log` holds the marks: `r` is a ride and `l` a lift. `changed` holds when each day last
 changed. A day in `changed` but not in `log` was cleared. A mark from before changes were
-recorded has no time, and loses to any change that has one. Times must be in exactly this
+recorded, or from the backfill, has no time, and loses to any change that has one. Times must be in exactly this
 form, in UTC with milliseconds, or the app refuses the file.
+
+## Backfill
+
+`npm run backfill` adds marks for past days, from 1 September 2026 to today: rides from Strava,
+and lifts from the gym's check-in report. It fills only days with no mark that were never
+recorded as cleared, and shows what it would add before asking whether to write. Running it
+again is safe.
+
+1. Install the PDF reader once: `brew install poppler`.
+2. Create an API application once at https://www.strava.com/settings/api. That page shows its
+   client ID and client secret.
+3. Download a fresh check-in report as a PDF. A lift since the report was made is unknown, so
+   a ride on the same day would be added as a ride. Keep the PDF out of the repo, which is public.
+4. Run `npm run backfill -- path/to/report.pdf`. It asks for the client ID, the client secret
+   and the key to the shared log, and saves none of them. Then your browser opens a Strava page:
+   allow it to see all your activities, including private ones.
+
+Check the list before answering `y`: days cleared before the shared log existed were not
+recorded as cleared, so they are offered again. If one is listed, answer `n`, then in the app
+set that day to a mark and back to rest, which records it as cleared.
 
 ## Backups
 
