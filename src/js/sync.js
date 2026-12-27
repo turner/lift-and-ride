@@ -49,21 +49,19 @@ async function retrying(action) {
   }
 }
 
-let onChange, onResult;
+let onLogChange, onChecked;
 
-// One exchange with the shared log. Resolves to whether that left the two in step;
-// they aren't if a mark was made while sending.
+// One exchange with the shared log, which leaves the two in step.
 async function exchange() {
   const key = read(LS_KEY);
   const shared = await readShared(key);
   const merged = shared ? mergeLogs(currentLog(), shared.log) : currentLog();
-  if (!sameLog(merged, currentLog())) onChange(replaceLog(merged));
-  if (!shared || !sameLog(merged, shared.log)) await writeShared(key, merged, shared?.version);
-  return sameLog(merged, currentLog());
+  if (!sameLog(merged, currentLog())) onLogChange(replaceLog(merged));
+  if (!shared || !sameLog(merged, shared.log)) await writeShared(key, merged, { version: shared?.version });
 }
 
 let running = false;
-let askedAgain = false; // while running
+let askedAgain = false; // while running: a mark was made, or the answer may be out of date
 
 // Sends and fetches changes, if this device is connected.
 export async function sync() {
@@ -77,15 +75,14 @@ export async function sync() {
       askedAgain = false;
       problem = undefined;
       try {
-        while (!await retrying(exchange));
+        await retrying(exchange);
         recordSync();
       } catch (e) {
         if (!(e instanceof SyncError)) throw e;
         problem = e.kind;
       }
-      // The network, or a new key, may have arrived since it failed
-    } while (problem && askedAgain);
-    onResult(problem);
+    } while (askedAgain);
+    onChecked(problem);
   } finally {
     running = false;
   }
@@ -98,28 +95,24 @@ export async function sync() {
 // key, or throws a SyncError, having changed nothing. `signal` cancels it.
 export async function connect(key, { signal, confirmReplace }) {
   const connected = await retrying(async () => {
-    const shared = await readShared(key);
-    if (signal.aborted) return false;
+    const shared = await readShared(key, { signal });
     if (isConnected()) {
       saveKey(key);
     } else if (!shared) {
-      await writeShared(key, currentLog());
+      await writeShared(key, currentLog(), { signal });
       saveKey(key);
     } else {
       if (!confirmReplace(shared.log)) return false;
       const before = currentLog();
       // The log first: a saved key with the old log would merge the two
-      if (!replaceLog(shared.log)) {
-        replaceLog(before);
-        throw new SyncError('storage');
-      }
       try {
+        if (!replaceLog(shared.log)) throw new SyncError('storage');
         saveKey(key);
       } catch (e) {
         replaceLog(before);
         throw e;
       }
-      onChange(true);
+      onLogChange(true);
     }
     return true;
   });
@@ -128,11 +121,11 @@ export async function connect(key, { signal, confirmReplace }) {
 }
 
 // Checks for changes now, when the athlete returns, and when the network comes back.
-// changed(saved) is called when the log changes here, with whether it was saved;
-// result(problem) after each check, with a SyncError's kind or undefined.
-export function startSync({ changed, result }) {
-  onChange = changed;
-  onResult = result;
+// logChanged(saved) is called when a check changes this device's log, with whether it was
+// saved; checked(problem) after each check, with a SyncError's kind or undefined.
+export function startSync({ logChanged, checked }) {
+  onLogChange = logChanged;
+  onChecked = checked;
   document.addEventListener('visibilitychange', () => {
     if (document.visibilityState === 'visible') sync();
   });

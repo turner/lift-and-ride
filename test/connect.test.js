@@ -57,15 +57,28 @@ describe('connecting', () => {
   });
 
   it('does nothing if the view is closed before GitHub answers', async () => {
-    const github = new FakeGitHub();
+    const github = new FakeGitHub({ log: { '2026-12-02': 'l' } });
     await loadApp({ today, github, log: { '2026-12-01': 'r' } });
 
     const connecting = connect();
     pressEscape();
-    await connecting;
+
+    expect(await connecting).toBeNull();
+    expect(savedLog()).toEqual({ '2026-12-01': 'r' });
+    expect(connectView()).toBeNull();
+  });
+
+  it('can be cancelled while the shared log is being created', async () => {
+    const github = new FakeGitHub();
+    await loadApp({ today, github, log: { '2026-12-01': 'r' } });
+    github.beforeWrite = pressEscape;
+
+    await connect();
+    choose('2026-12-05', 'Ride');
+    await settled();
 
     expect(github.text).toBeNull();
-    expect(connectView()).toBeNull();
+    expect(message()).toBe('');
   });
 
   it('can be cancelled', async () => {

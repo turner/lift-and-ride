@@ -67,11 +67,11 @@ function redraw() {
 onOtherTab(redraw);
 
 startSync({
-  changed(saved) {
+  logChanged(saved) {
     reportSave(saved);
     redraw();
   },
-  result(problem) {
+  checked(problem) {
     // Out of reach for now, which says nothing about an earlier problem
     if (problem === 'unavailable') return;
     syncProblem = NOT_SYNCED[problem] ?? '';

@@ -108,7 +108,8 @@ A key lasts a year at most. When it expires, the app says so. Create another and
 
 `log` holds the marks: `r` is a ride and `l` a lift. `changed` holds when each day last
 changed. A day in `changed` but not in `log` was cleared. A mark from before changes were
-recorded has no time, and loses to any change that has one.
+recorded has no time, and loses to any change that has one. Times must be in exactly this
+form, in UTC with milliseconds, or the app refuses the file.
 
 ## Backups
 

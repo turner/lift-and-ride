@@ -3,19 +3,12 @@
 // The connect view: a centred card, or on narrow screens one near the top, clear of
 // the keyboard, as an iOS alert is.
 #connect {
-  width: 360px;
+  @include card;
   max-width: calc(100% - 32px);
-  padding: 0;
-  border: 0;
-  border-radius: 16px;
-  background: var(--panel);
-  color: var(--ink);
 
   &::backdrop { background: rgb(0 0 0 / 0.4); }
 
   @include mobile { margin-top: calc(48px + env(safe-area-inset-top)); }
-
-  .panel { padding: 24px; }
 
   h2 {
     margin: 0 0 8px;
@@ -55,19 +48,7 @@
   }
 
   button {
-    height: $touch;
-    padding: 0;
-    border: 1px solid var(--line);
-    border-radius: 10px;
-    background: none;
-    color: inherit;
-    font: inherit;
-    cursor: pointer;
-    -webkit-tap-highlight-color: transparent;
-
-    @media (hover: hover) {
-      &:hover { border-color: var(--mute); }
-    }
+    @include card-button($touch);
 
     &:disabled { opacity: 0.5; }
   }

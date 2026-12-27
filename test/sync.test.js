@@ -1,6 +1,6 @@
 import { describe, expect, it, vi } from 'vitest';
 import {
-  STORAGE_KEY, choose, connect, day, exportFile, label, loadApp, message, reloadApp, savedLog, settled,
+  STORAGE_KEY, blockStorage, choose, connect, day, exportFile, label, loadApp, message, reloadApp, savedLog, settled,
 } from './app.js';
 import { FakeGitHub, KEY } from './github.js';
 
@@ -109,6 +109,21 @@ describe('a mark from another device', () => {
 
     expect(label('2026-12-18')).toBe('Dec 18, lift');
     expect(document.activeElement).toBe(day('2026-12-15'));
+  });
+});
+
+describe('a check asked for during another', () => {
+  it('finds a mark that arrived since', async () => {
+    const github = await connected();
+    github.afterRead = () => {
+      github.shared = { log: { '2026-12-18': 'l' }, changed: { '2026-12-18': EARLIER } };
+      returnToApp();
+    };
+
+    returnToApp();
+    await settled();
+
+    expect(label('2026-12-18')).toBe('Dec 18, lift');
   });
 });
 
@@ -272,5 +287,48 @@ describe('another tab of the same browser', () => {
     await settled();
 
     expect(savedLog()).toEqual({ '2026-12-10': 'l', '2026-12-18': 'r' });
+  });
+
+  // Browsers don't tell a page in the back/forward cache, or tell it late
+  it('does not lose its marks when this one was never told of them', async () => {
+    const github = await connected();
+    github.online = false;
+    localStorage.setItem(STORAGE_KEY, JSON.stringify({
+      version: 1, log: { '2026-12-10': 'l' }, changed: { '2026-12-10': EARLIER },
+    }));
+
+    choose('2026-12-18', 'Ride');
+    await settled();
+
+    expect(savedLog()).toEqual({ '2026-12-10': 'l', '2026-12-18': 'r' });
+    expect(label('2026-12-10')).toBe('Dec 10, lift');
+  });
+
+  it('can connect without this one bringing back the log that was replaced', async () => {
+    const github = await connected({ log: { '2026-12-02': 'l' } });
+    const afterConnecting = Object.entries({ ...localStorage });
+    await loadApp({ today, github, log: { '2026-12-01': 'r' } });
+    for (const [key, value] of afterConnecting) localStorage.setItem(key, value);
+
+    returnToApp();
+    await settled();
+
+    expect(github.shared.log).toEqual({ '2026-12-02': 'l' });
+    expect(label('2026-12-01')).toBe('Dec 1, rest');
+    expect(label('2026-12-02')).toBe('Dec 2, lift');
+  });
+});
+
+describe('a mark the browser refuses to save', () => {
+  it('is still sent', async () => {
+    const github = await connected();
+    blockStorage();
+
+    choose('2026-12-18', 'Ride');
+    await settled();
+
+    expect(github.shared.log).toEqual({ '2026-12-18': 'r' });
+    expect(label('2026-12-18')).toBe('Dec 18, ride');
+    expect(message()).toMatch(/^Not saved/);
   });
 });

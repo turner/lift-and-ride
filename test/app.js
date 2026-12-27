@@ -158,13 +158,13 @@ const pick = (action) => {
   menuButton().click();
   button(action).click();
 };
-// Presses Escape on the open day or menu. The browser turns that into a cancel event
+// Presses Escape on the open dialog. The browser turns that into a cancel event
 // and then closes the dialog; happy-dom doesn't, so this does.
 export const pressEscape = () => {
   const view = document.querySelector('dialog[open]');
   if (view.dispatchEvent(new Event('cancel', { cancelable: true }))) view.close();
 };
-// Taps outside the open day or menu. The browser sends a tap on a dialog's backdrop
+// Taps outside the open dialog. The browser sends a tap on a dialog's backdrop
 // to the dialog itself.
 export const tapOutside = () => document.querySelector('dialog[open]').click();
 // Taps something inside the open day or menu.

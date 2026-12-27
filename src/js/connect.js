@@ -37,8 +37,8 @@ view.addEventListener('close', () => {
   $('menu-button').focus();
 });
 
-form.addEventListener('submit', async (e) => {
-  e.preventDefault();
+form.addEventListener('submit', async (event) => {
+  event.preventDefault();
   const key = field.value.trim();
   if (!key || submit.disabled) return;
   const { signal } = attempt = new AbortController();

@@ -1,4 +1,5 @@
-// This device's copy of the log, saved in localStorage. A log is { log, changed }:
+// This device's copy of the log, saved in localStorage. A log and its changes are kept
+// together, as { log, changed }:
 //   log      day → mark
 //   changed  day → when it last changed, in ISO form. A day here with no mark was
 //            cleared. Marks made before changes were recorded are not here.
@@ -54,26 +55,36 @@ export function mergeLogs(ours, theirs) {
   return { log, changed };
 }
 
-function load() {
+let current = { log: {}, changed: {} };
+let currentText; // what was in storage when it was last read or saved
+let onRefresh = () => {};
+
+// Takes up what another tab of this browser has saved. A tab's own copy can be out of
+// date, and must not overwrite or be merged with a log that replaced it.
+function refresh() {
   try {
     const text = localStorage.getItem(LS_KEY);
-    if (text) return parseLog(text);
+    if (text === currentText) return;
+    current = text ? parseLog(text) : { log: {}, changed: {} };
+    currentText = text;
   } catch (e) {
-    // Starts empty
+    return; // keeps what it has
   }
-  return { log: {}, changed: {} };
+  onRefresh();
 }
+refresh();
 
-let current = load();
 let askedToPersist = false;
 
 // Returns whether the log was saved.
 function save() {
+  const text = logText(current);
   try {
-    localStorage.setItem(LS_KEY, logText(current));
+    localStorage.setItem(LS_KEY, text);
   } catch (e) {
     return false;
   }
+  currentText = text;
   if (!askedToPersist) {
     askedToPersist = true;
     navigator.storage?.persist?.().catch(() => {});
@@ -81,12 +92,16 @@ function save() {
   return true;
 }
 
-export const currentLog = () => current;
+export function currentLog() {
+  refresh();
+  return current;
+}
 
 export const markOn = (day) => current.log[day] || '';
 
 // Sets a day's mark; '' clears it, making the day rest. Returns whether it was saved.
 export function setMark(day, mark) {
+  refresh();
   if (mark !== markOn(day)) {
     // Later than the change it replaces, even if that came from a clock running ahead
     const last = current.changed[day];
@@ -105,13 +120,10 @@ export function replaceLog(log) {
   return save();
 }
 
-// Calls back when another tab of this browser has changed the saved log, having read it.
+// Calls back whenever this tab takes up a log saved by another.
 export function onOtherTab(callback) {
-  window.addEventListener('storage', (e) => {
-    if (e.key !== LS_KEY && e.key !== null) return; // null when everything was cleared
-    current = load();
-    callback();
-  });
+  onRefresh = callback;
+  window.addEventListener('storage', refresh);
 }
 
-export const exportLog = () => JSON.stringify({ version: VERSION, log: current.log }, null, 2);
+export const exportLog = () => JSON.stringify({ version: VERSION, log: currentLog().log }, null, 2);

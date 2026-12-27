@@ -18,7 +18,7 @@ export class SyncError extends Error {
   }
 }
 
-async function call(key, url, change) {
+async function call(key, url, { change, signal } = {}) {
   if (!/^[\x21-\x7e]+$/.test(key)) throw new SyncError('refused'); // can't be sent in a header
   let res, body;
   try {
@@ -27,7 +27,7 @@ async function call(key, url, change) {
       cache: 'no-store',
       headers: { Authorization: `Bearer ${key}`, Accept: 'application/vnd.github+json' },
       body: change && JSON.stringify(change),
-      signal: AbortSignal.timeout(TIMEOUT),
+      signal: AbortSignal.any([AbortSignal.timeout(TIMEOUT), ...(signal ? [signal] : [])]),
     });
     if (res.ok) body = await res.json();
   } catch (e) {
@@ -39,12 +39,13 @@ async function call(key, url, change) {
   return { ok: res.ok, status: res.status, body };
 }
 
-// Resolves to { log, version }, or null when there is no shared log yet.
-export async function readShared(key) {
-  const file = await call(key, FILE);
+// Resolves to { log, version }, or null when there is no shared log yet. In both of
+// these functions, `signal` cancels the request.
+export async function readShared(key, { signal } = {}) {
+  const file = await call(key, FILE, { signal });
   if (file.status === 404) {
     // Either there is no file, or the key can't see the repo
-    const repo = await call(key, REPO);
+    const repo = await call(key, REPO, { signal });
     if (repo.ok) return null;
     throw new SyncError(repo.status === 404 ? 'refused' : 'unavailable');
   }
@@ -57,11 +58,10 @@ export async function readShared(key) {
 }
 
 // Replaces the version that was read, or with no version, creates the shared log.
-export async function writeShared(key, log, version) {
+export async function writeShared(key, log, { version, signal } = {}) {
   const { ok, status } = await call(key, FILE, {
-    message: 'Update the log',
-    content: btoa(logText(log)),
-    sha: version,
+    change: { message: 'Update the log', content: btoa(logText(log)), sha: version },
+    signal,
   });
   if (ok) return;
   // 409 is an out-of-date version; 422 is no version, when a file now exists

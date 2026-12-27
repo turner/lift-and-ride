@@ -40,6 +40,35 @@ $float-shadow: 0 4px 20px rgb(0 0 0 / 0.18);
   @media (max-width: $bp-mobile) { @content; }
 }
 
+// The box of a dialog that holds a panel
+@mixin card {
+  width: 360px;
+  padding: 0; // the panel fills it
+  border: 0;
+  border-radius: 16px;
+  background: var(--panel);
+  color: var(--ink);
+
+  .panel { padding: 24px; }
+}
+
+// A button in a card
+@mixin card-button($height) {
+  height: $height;
+  padding: 0;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: none;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+
+  @media (hover: hover) {
+    &:hover { border-color: var(--mute); }
+  }
+}
+
 // Lets the list show through, blurred, as iOS controls do
 @mixin translucent {
   background: color-mix(in srgb, var(--panel) 72%, transparent);
