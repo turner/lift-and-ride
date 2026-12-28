@@ -1,6 +1,7 @@
 @use "tokens" as *;
 
-$gap: 8px; // between days
+$gap: 8px; // between days, except on a phone
+$icon: 0.66; // an icon's width, as a share of its day's, except on a phone
 // A day narrower than this has room for only the number in its label. This and the
 // label's size and place, and the icons' offset, were chosen by trying them in lab/ (#34).
 $label-switch: 100px;
@@ -40,8 +41,8 @@ $label-switch: 100px;
 // A single day: an outline, holding its label and its mark's icon if it has one. On
 // a phone there is no label, and the icon takes the outline's place, except today's.
 .d {
-  --icon: 0.66; // the icon's width, as a share of the day's
-  --right: 0%; // how far the icon is moved, as a share of its own width
+  --icon: #{$icon}; // the icon's width, as a share of the day's
+  --right: 0%; // added to the icon's offset to centre its drawing, as a share of its own width
   --down: 0%;
   position: relative;
   aspect-ratio: 1;
@@ -67,7 +68,7 @@ $label-switch: 100px;
   // The arm's smallest enclosing circle has the size and place of the wheel's rim. It is
   // 40.19 units across, where the arm's viewBox is 35.72, and its centre isn't the viewBox's.
   &.l {
-    --icon: calc(0.66 * 35.72 / 40.19);
+    --icon: calc(#{$icon} * 35.72 / 40.19);
     --right: 3.26%;
     --down: -5.61%;
   }

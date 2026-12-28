@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { cycles, day, headings, iconsIn, label, loadApp, scrollToEnd, scrollToTop } from './app.js';
+import { cycles, day, headings, iconsIn, announcement, loadApp, scrollToEnd, scrollToTop } from './app.js';
 
 const firstDays = () => cycles().map((days) => days[0]);
 
@@ -94,7 +94,7 @@ describe('a cycle', () => {
   it('has each day announced once, its label and icon hidden from screen readers', async () => {
     await loadApp({ today: '2026-12-22', log: { '2026-12-19': 'r' } });
 
-    expect(label('2026-12-19')).toBe('Sat, Dec 19, ride');
+    expect(announcement('2026-12-19')).toBe('Sat, Dec 19, ride');
     const shown = [...day('2026-12-19').children];
     expect(shown.map((el) => el.getAttribute('aria-hidden'))).toEqual(['true', 'true']);
   });

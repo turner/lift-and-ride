@@ -104,7 +104,7 @@ export const savedLog = () => JSON.parse(localStorage.getItem(STORAGE_KEY))?.log
 
 export const day = (iso) => document.querySelector(`#grid [data-day="${iso}"]`);
 // How a day is announced, e.g. "Thu, Dec 3, lift".
-export const label = (iso) => day(iso).getAttribute('aria-label');
+export const announcement = (iso) => day(iso).getAttribute('aria-label');
 // The icons drawn inside an element: 'wheel' for a ride, 'arm' for a lift.
 // Only counts icons the page really defines; a dangling reference draws nothing.
 export const iconsIn = (el) =>

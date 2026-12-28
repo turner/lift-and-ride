@@ -42,7 +42,7 @@ export const full = (s) => `${weekday(s)}, ${dated(s)}`;
 export const range = (from, to) => {
   const year = (s) => s.slice(0, 4), month = (s) => s.slice(0, 7);
   const start = short(from) + (year(from) === year(to) ? '' : `, ${year(from)}`);
-  const end = month(from) === month(to) ? toD(to).getUTCDate() : short(to);
+  const end = month(from) === month(to) ? dayOfMonth(to) : short(to);
   return `${start} – ${end}, ${year(to)}`;
 };
 
