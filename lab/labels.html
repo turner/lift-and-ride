@@ -1,0 +1,31 @@
+<!DOCTYPE html>
+<!-- A lab for trying the desktop's day labels. Not part of the app or its build. -->
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Lab · day labels</title>
+  <link rel="stylesheet" href="../src/styles/_font.scss">
+  <link rel="stylesheet" href="./labels.scss">
+</head>
+<body>
+  <div id="symbols"></div>
+  <main id="cycles"></main>
+  <form id="controls">
+    <p id="readout"></p>
+    <div id="sliders"></div>
+    <div id="options">
+      <label><input type="checkbox" id="outline"> Circle around icons</label>
+      <label>Theme
+        <select id="theme">
+          <option value="">System</option>
+          <option value="light">Light</option>
+          <option value="dark">Dark</option>
+        </select>
+      </label>
+      <button type="reset">Reset</button>
+    </div>
+  </form>
+  <script type="module" src="./labels.js"></script>
+</body>
+</html>

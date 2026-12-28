@@ -1,0 +1,115 @@
+// Styles for the day-label lab. The rows copy _base.scss and _grid.scss as they are on a desktop.
+@use "../src/styles/tokens" as *;
+
+* { box-sizing: border-box; min-width: 0; }
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--ink);
+  font: 16px/1.5 $font-stack;
+  -webkit-font-smoothing: antialiased;
+}
+
+main {
+  max-width: $page;
+  margin: 0 auto;
+  padding: clamp(24px, 3vw, 40px) $margin 160px; // clear of the controls
+}
+.cycle {
+  display: grid;
+  grid-template-columns: repeat(9, minmax(0, 128px));
+  gap: 8px;
+  align-items: center;
+  justify-content: center;
+  margin-bottom: 24px;
+
+  h2 { grid-area: 1 / 1 / auto / -1; margin: 0; }
+}
+// The heading's style, which the label shares
+h2, .label {
+  color: var(--mute);
+  font-size: $fs-small;
+  font-weight: 500;
+  letter-spacing: 0.02em;
+  text-transform: uppercase;
+  font-variant-numeric: tabular-nums;
+}
+.d {
+  --icon: 0.66; // the icon's width, as a share of the day's
+  position: relative;
+  aspect-ratio: 1;
+  padding: 0;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: none;
+  font: inherit;
+  cursor: pointer;
+  transition: border-color 0.15s;
+
+  @media (hover: hover) {
+    &:hover { border-color: var(--mute); }
+  }
+  &:disabled { border-color: var(--line); cursor: default; }
+  &.today, &.today:hover { border-color: var(--ink); }
+  &.r { color: var(--orange); }
+  &.l { color: var(--lift); }
+
+  // Measured from the outline's outer edge, 1px outside the box that 100% refers to
+  .icon {
+    position: absolute;
+    inset: -1px;
+    margin: auto;
+    width: calc(var(--icon) * (100% + 2px));
+    height: calc(var(--icon) * (100% + 2px));
+    overflow: visible; // for the circle
+    // A share of the square, where translate's own percentages are of the icon
+    translate: calc(var(--right) / var(--icon)) calc(var(--down) / var(--icon));
+  }
+}
+
+// What is being tried. Its distance is from the outline's outer edge to the label's
+// box, which is as tall as its font size.
+.label {
+  position: absolute;
+  top: calc(var(--corner) - 1px);
+  left: calc(var(--corner) - 1px);
+  font-size: var(--size);
+  line-height: 1;
+  white-space: nowrap;
+
+  .today & { color: var(--ink); }
+  .number-only & .weekday { display: none; }
+}
+
+.outline {
+  display: none;
+  fill: none;
+  stroke: #f0f;
+  stroke-width: 1px;
+
+  .outlined & { display: inline; }
+}
+
+// Lab controls: deliberately unlike the design being judged
+#controls {
+  position: fixed;
+  inset: auto 0 0;
+  z-index: 1;
+  padding: 10px 16px;
+  background: #222;
+  color: #fff;
+  color-scheme: dark;
+  font: 12px/1.4 ui-monospace, Menlo, monospace;
+
+  p { margin: 0 0 8px; }
+  button, select { font: inherit; }
+}
+#sliders {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: 16px;
+
+  input { display: block; width: 100%; margin: 4px 0 0; }
+  output { font-weight: 700; }
+}
+#options { display: flex; align-items: center; gap: 20px; margin-top: 10px; }
