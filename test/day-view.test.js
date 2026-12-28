@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { button, choose, cycles, day, dayView, colour, icons, iconsIn, label, loadApp, pressEscape, savedLog, tap, tapOutside } from './app.js';
+import { button, choose, cycles, day, dayView, colour, icons, iconsIn, announcement, loadApp, pressEscape, savedLog, tap, tapOutside } from './app.js';
 
 describe('tapping a day', () => {
   it('opens it, showing its date, day of cycle and current mark, and changes nothing', async () => {
@@ -13,7 +13,7 @@ describe('tapping a day', () => {
       choices: ['Ride', 'Lift', 'Rest'],
       current: ['Lift'],
     });
-    expect(label('2026-12-20')).toBe('Dec 20, lift');
+    expect(announcement('2026-12-20')).toBe('Sun, Dec 20, lift');
     expect(savedLog()).toEqual({ '2026-12-20': 'l' });
   });
 });
@@ -81,7 +81,7 @@ describe('dismissing the day view', () => {
     dismiss();
 
     expect(dayView()).toBeNull();
-    expect(label('2026-12-20')).toBe('Dec 20, lift');
+    expect(announcement('2026-12-20')).toBe('Sun, Dec 20, lift');
     expect(savedLog()).toEqual({ '2026-12-19': 'r', '2026-12-20': 'l' });
     expect(document.activeElement).toBe(day('2026-12-20'));
   });
@@ -107,14 +107,14 @@ describe('days after today', () => {
       expect(dayView()).toBeNull();
       expect(day(iso).disabled).toBe(true);
     }
-    expect(label('2026-12-23')).toBe('Dec 23, not yet');
+    expect(announcement('2026-12-23')).toBe('Wed, Dec 23, not yet');
     expect(day('2026-12-22').disabled).toBe(false);
   });
 
   it('show no mark, even when the log has one', async () => {
     await loadApp({ today: '2026-12-22', log: { '2026-12-21': 'r', '2026-12-23': 'r' } });
 
-    expect(label('2026-12-23')).toBe('Dec 23, not yet');
+    expect(announcement('2026-12-23')).toBe('Wed, Dec 23, not yet');
     expect(colour('2026-12-23')).toBeNull();
     expect(icons('2026-12-23')).toEqual([]);
     expect(savedLog()).toEqual({ '2026-12-21': 'r', '2026-12-23': 'r' });

@@ -40,6 +40,8 @@ main {
   width: 21px;
   height: 21px;
 }
+// Drawings reach the very edge of their viewBox, where clipping would flatten them
+.icon, symbol { overflow: visible; }
 
 // The page behind the sheet, or the menu, stays put
 @include mobile {

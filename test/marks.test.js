@@ -1,17 +1,17 @@
 import { describe, expect, it } from 'vitest';
-import { STORAGE_KEY, blockStorage, button, choose, cycles, day, dayView, colour, icons, label, loadApp, message, savedLog, scrollToEnd } from './app.js';
+import { STORAGE_KEY, blockStorage, button, choose, cycles, day, dayView, colour, icons, announcement, loadApp, message, savedLog, scrollToEnd } from './app.js';
 
 describe('choosing a mark', () => {
   it.each([
-    ['Ride', 'Dec 18, ride', 'orange', ['wheel'], { '2026-12-18': 'r' }],
-    ['Lift', 'Dec 18, lift', 'blue', ['arm'], { '2026-12-18': 'l' }],
+    ['Ride', 'Fri, Dec 18, ride', 'orange', ['wheel'], { '2026-12-18': 'r' }],
+    ['Lift', 'Fri, Dec 18, lift', 'blue', ['arm'], { '2026-12-18': 'l' }],
   ])('%s on a rest day saves it, shows it in the list and closes the day', async (choice, announced, shown, drawn, saved) => {
     await loadApp({ today: '2026-12-20' });
 
     choose('2026-12-18', choice);
 
     expect(dayView()).toBeNull();
-    expect(label('2026-12-18')).toBe(announced);
+    expect(announcement('2026-12-18')).toBe(announced);
     expect(colour('2026-12-18')).toBe(shown);
     expect(icons('2026-12-18')).toEqual(drawn);
     expect(savedLog()).toEqual(saved);
@@ -23,7 +23,7 @@ describe('choosing a mark', () => {
 
     choose('2026-12-03', 'Lift');
 
-    expect(label('2026-12-03')).toBe('Dec 3, lift');
+    expect(announcement('2026-12-03')).toBe('Thu, Dec 3, lift');
     expect(savedLog()).toEqual({ '2026-12-03': 'l', '2026-12-04': 'l' });
   });
 
@@ -33,7 +33,7 @@ describe('choosing a mark', () => {
     choose('2026-12-03', 'Rest');
 
     expect(dayView()).toBeNull();
-    expect(label('2026-12-03')).toBe('Dec 3, rest');
+    expect(announcement('2026-12-03')).toBe('Thu, Dec 3, rest');
     expect(colour('2026-12-03')).toBeNull();
     expect(icons('2026-12-03')).toEqual([]);
     expect(savedLog()).toEqual({ '2026-12-04': 'l' });
@@ -60,7 +60,7 @@ describe('an old day', () => {
     expect(dayView().title).toBe('Thu, Feb 29, 2024 · day 3 of 9');
     button('Ride').click();
 
-    expect(label('2024-02-29')).toBe('Feb 29, 2024, ride');
+    expect(announcement('2024-02-29')).toBe('Thu, Feb 29, 2024, ride');
     expect(savedLog()).toEqual({ '2024-02-29': 'r' });
     expect(document.activeElement).toBe(day('2024-02-29'));
     expect(cycles()).toEqual(listed);
@@ -72,13 +72,13 @@ describe('the saved log', () => {
   it('is shown when the app loads', async () => {
     await loadApp({ today: '2026-12-20', log: { '2026-12-03': 'l' } });
 
-    expect(label('2026-12-03')).toBe('Dec 3, lift');
+    expect(announcement('2026-12-03')).toBe('Thu, Dec 3, lift');
   });
 
   it('starts empty in a fresh app, whatever an earlier test did', async () => {
     await loadApp({ today: '2026-12-20' });
 
-    expect(label('2026-12-18')).toBe('Dec 18, rest');
+    expect(announcement('2026-12-18')).toBe('Fri, Dec 18, rest');
     expect(localStorage.getItem(STORAGE_KEY)).toBeNull();
   });
 });

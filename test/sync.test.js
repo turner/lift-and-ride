@@ -1,6 +1,6 @@
 import { describe, expect, it, vi } from 'vitest';
 import {
-  STORAGE_KEY, blockStorage, choose, connect, day, exportFile, label, loadApp, message, reloadApp, savedLog, settled,
+  STORAGE_KEY, blockStorage, choose, connect, day, exportFile, announcement, loadApp, message, reloadApp, savedLog, settled,
 } from './app.js';
 import { FakeGitHub, KEY } from './github.js';
 
@@ -39,7 +39,7 @@ describe('a mark on a connected device', () => {
 
     choose('2026-12-18', 'Ride');
     await settled();
-    expect(label('2026-12-18')).toBe('Dec 18, ride');
+    expect(announcement('2026-12-18')).toBe('Fri, Dec 18, ride');
     expect(message()).toBe('');
     networkBack(github);
     await settled();
@@ -94,7 +94,7 @@ describe('a mark from another device', () => {
     await happen(github);
     await settled();
 
-    expect(label('2026-12-18')).toBe('Dec 18, lift');
+    expect(announcement('2026-12-18')).toBe('Fri, Dec 18, lift');
     expect(savedLog()).toEqual({ '2026-12-18': 'l' });
     expect(github.writes).toBe(0);
   });
@@ -107,7 +107,7 @@ describe('a mark from another device', () => {
     returnToApp();
     await settled();
 
-    expect(label('2026-12-18')).toBe('Dec 18, lift');
+    expect(announcement('2026-12-18')).toBe('Fri, Dec 18, lift');
     expect(document.activeElement).toBe(day('2026-12-15'));
   });
 });
@@ -123,7 +123,7 @@ describe('a check asked for during another', () => {
     returnToApp();
     await settled();
 
-    expect(label('2026-12-18')).toBe('Dec 18, lift');
+    expect(announcement('2026-12-18')).toBe('Fri, Dec 18, lift');
   });
 });
 
@@ -171,7 +171,7 @@ describe('changes on both devices', () => {
     await settled();
 
     expect(github.shared.log).toEqual({ '2026-12-10': 'l', '2026-12-18': 'r' });
-    expect(label('2026-12-10')).toBe('Dec 10, lift');
+    expect(announcement('2026-12-10')).toBe('Thu, Dec 10, lift');
     expect(message()).toBe('');
   });
 
@@ -182,7 +182,7 @@ describe('changes on both devices', () => {
     await settled();
 
     expect(github.shared.log).toEqual({ '2026-12-18': 'r' });
-    expect(label('2026-12-18')).toBe('Dec 18, ride');
+    expect(announcement('2026-12-18')).toBe('Fri, Dec 18, ride');
   });
 });
 
@@ -195,7 +195,7 @@ describe('a cleared day', () => {
     returnToApp();
     await settled();
 
-    expect(label('2026-12-18')).toBe('Dec 18, rest');
+    expect(announcement('2026-12-18')).toBe('Fri, Dec 18, rest');
     expect(github.shared.log).toEqual({});
   });
 
@@ -281,7 +281,7 @@ describe('another tab of the same browser', () => {
     const other = JSON.stringify({ version: 1, log: { '2026-12-10': 'l' }, changed: { '2026-12-10': EARLIER } });
     localStorage.setItem(STORAGE_KEY, other);
     window.dispatchEvent(new StorageEvent('storage', { key: STORAGE_KEY, newValue: other }));
-    expect(label('2026-12-10')).toBe('Dec 10, lift');
+    expect(announcement('2026-12-10')).toBe('Thu, Dec 10, lift');
 
     choose('2026-12-18', 'Ride');
     await settled();
@@ -301,7 +301,7 @@ describe('another tab of the same browser', () => {
     await settled();
 
     expect(savedLog()).toEqual({ '2026-12-10': 'l', '2026-12-18': 'r' });
-    expect(label('2026-12-10')).toBe('Dec 10, lift');
+    expect(announcement('2026-12-10')).toBe('Thu, Dec 10, lift');
   });
 
   it('can connect without this one bringing back the log that was replaced', async () => {
@@ -314,8 +314,8 @@ describe('another tab of the same browser', () => {
     await settled();
 
     expect(github.shared.log).toEqual({ '2026-12-02': 'l' });
-    expect(label('2026-12-01')).toBe('Dec 1, rest');
-    expect(label('2026-12-02')).toBe('Dec 2, lift');
+    expect(announcement('2026-12-01')).toBe('Tue, Dec 1, rest');
+    expect(announcement('2026-12-02')).toBe('Wed, Dec 2, lift');
   });
 });
 
@@ -328,7 +328,7 @@ describe('a mark the browser refuses to save', () => {
     await settled();
 
     expect(github.shared.log).toEqual({ '2026-12-18': 'r' });
-    expect(label('2026-12-18')).toBe('Dec 18, ride');
+    expect(announcement('2026-12-18')).toBe('Fri, Dec 18, ride');
     expect(message()).toMatch(/^Not saved/);
   });
 });

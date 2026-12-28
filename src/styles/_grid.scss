@@ -1,13 +1,20 @@
 @use "tokens" as *;
 
+$gap: 8px; // between days, except on a phone
+$icon: 0.66; // an icon's width, as a share of its day's, except on a phone
+// A day narrower than this has room for only the number in its label. This and the
+// label's size and place, and the icons' offset, were chosen by trying them in lab/ (#34).
+$label-switch: 100px;
+
 // One cycle: its heading above its nine days.
 .cycle {
   display: grid;
   grid-template-columns: repeat(9, minmax(0, 128px));
-  gap: 8px;
+  gap: $gap;
   align-items: center;
   justify-content: center;
   margin-bottom: 24px;
+  container-type: inline-size; // for the days' labels
 
   @include mobile {
     grid-template-columns: repeat(9, minmax(0, 1fr));
@@ -18,26 +25,32 @@
   h2 {
     grid-area: 1 / 1 / auto / -1;
     margin: 0;
-    color: var(--mute);
     font-size: $fs-small;
-    font-weight: 500;
-    letter-spacing: 0.02em;
-    text-transform: uppercase;
-    font-variant-numeric: tabular-nums;
     outline: none; // focused by the Today button, not a control
   }
 }
 
-// A single day: an outline, holding its mark's icon if it has one. On a phone the
-// icon takes the outline's place, except today's.
+.cycle h2, .d .label {
+  color: var(--mute);
+  font-weight: 500;
+  letter-spacing: 0.02em;
+  text-transform: uppercase;
+  font-variant-numeric: tabular-nums;
+}
+
+// A single day: an outline, holding its label and its mark's icon if it has one. On
+// a phone there is no label, and the icon takes the outline's place, except today's.
 .d {
-  --icon: 0.66; // the icon's width, as a share of the day's
+  --icon: #{$icon}; // the icon's width, as a share of the day's
+  --right: 0%; // added to the icon's offset to centre its drawing, as a share of its own width
+  --down: 0%;
   position: relative;
   aspect-ratio: 1;
   padding: 0;
   border: 1px solid var(--line);
   border-radius: 10px;
   background: none;
+  font: inherit;
   cursor: pointer;
   transition: border-color 0.15s;
 
@@ -52,6 +65,14 @@
     cursor: default;
   }
 
+  // The arm's smallest enclosing circle has the size and place of the wheel's rim. It is
+  // 40.19 units across, where the arm's viewBox is 35.72, and its centre isn't the viewBox's.
+  &.l {
+    --icon: calc(#{$icon} * 35.72 / 40.19);
+    --right: 3.26%;
+    --down: -5.61%;
+  }
+
   // Measured from the outline's outer edge, 1px outside the box that 100% refers to
   .icon {
     position: absolute;
@@ -59,6 +80,23 @@
     margin: auto;
     width: calc(var(--icon) * (100% + 2px));
     height: calc(var(--icon) * (100% + 2px));
+    // Both icons make room for the label: 5% of the day's width
+    translate: calc(5% / var(--icon) + var(--right)) calc(5% / var(--icon) + var(--down));
+  }
+
+  // 8px from the outline's outer edge, which is 1px outside the box this is placed in
+  .label {
+    position: absolute;
+    top: 7px;
+    left: 7px;
+    font-size: 11px;
+    line-height: 1;
+    white-space: nowrap;
+  }
+  &.today .label { color: var(--ink); }
+
+  @container (width < #{9 * $label-switch + 8 * $gap}) {
+    .weekday { display: none; }
   }
 
   // As large as they go without neighbours seeming to touch; chosen by trying
@@ -69,6 +107,8 @@
     &.r { --icon: 1; }
     &.l { --icon: 0.94; }
     &.today { --icon: 0.76; }
+    .icon { translate: none; }
+    .label { display: none; }
   }
 
   &.today, &.today:hover { border-color: var(--ink); }

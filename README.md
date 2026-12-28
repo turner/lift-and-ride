@@ -40,7 +40,7 @@ src/
     _font.scss          Inter, bundled with the app
     _base.scss          reset, page, marks
     _header.scss        title strip, message, menu and Today buttons
-    _grid.scss          cycle headings and day cells
+    _grid.scss          cycle headings, day cells and their labels
     _day.scss           the day view: card or bottom sheet
     _menu.scss          the menu's panel
     _connect.scss       the connect view

@@ -1,6 +1,6 @@
 import { describe, expect, it, vi } from 'vitest';
 import {
-  STORAGE_KEY, blockStorage, button, choose, connect, connectView, label, loadApp, menuButton, message, pressEscape,
+  STORAGE_KEY, blockStorage, button, choose, connect, connectView, announcement, loadApp, menuButton, message, pressEscape,
   reloadApp, savedLog, settled,
 } from './app.js';
 import { FakeGitHub } from './github.js';
@@ -27,8 +27,8 @@ describe('connecting', () => {
 
     expect(question).toBe('Replace this device’s log (marked days: 1) with the shared log (marked days: 2)?');
     expect(savedLog()).toEqual({ '2026-12-02': 'l', '2026-12-03': 'r' });
-    expect(label('2026-12-01')).toBe('Dec 1, rest');
-    expect(label('2026-12-02')).toBe('Dec 2, lift');
+    expect(announcement('2026-12-01')).toBe('Tue, Dec 1, rest');
+    expect(announcement('2026-12-02')).toBe('Wed, Dec 2, lift');
     expect(github.shared.log).toEqual({ '2026-12-02': 'l', '2026-12-03': 'r' });
   });
 
@@ -121,8 +121,8 @@ describe('connecting', () => {
     await connect();
 
     expect(connectView().error).toMatch(/^This browser is blocking storage/);
-    expect(label('2026-12-01')).toBe('Dec 1, ride');
-    expect(label('2026-12-02')).toBe('Dec 2, rest');
+    expect(announcement('2026-12-01')).toBe('Tue, Dec 1, ride');
+    expect(announcement('2026-12-02')).toBe('Wed, Dec 2, rest');
   });
 });
 
@@ -170,7 +170,7 @@ describe('an app with no key', () => {
     await reloadApp({ today, github });
 
     expect(savedLog()).toEqual({ '2026-12-01': 'r', '2026-12-05': 'l' });
-    expect(label('2026-12-05')).toBe('Dec 5, lift');
+    expect(announcement('2026-12-05')).toBe('Sat, Dec 5, lift');
     expect(message()).toBe('');
     expect(github.fetch).not.toHaveBeenCalled();
   });
@@ -180,6 +180,6 @@ describe('an app with no key', () => {
 
     await reloadApp({ today });
 
-    expect(label('2026-12-05')).toBe('Dec 5, ride');
+    expect(announcement('2026-12-05')).toBe('Sat, Dec 5, ride');
   });
 });
