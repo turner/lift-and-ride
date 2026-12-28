@@ -35,6 +35,7 @@ h2, .label {
   font-variant-numeric: tabular-nums;
 }
 .d {
+  --icon: 0.66; // the icon's width, as a share of the day's
   position: relative;
   aspect-ratio: 1;
   padding: 0;
@@ -58,11 +59,11 @@ h2, .label {
     position: absolute;
     inset: -1px;
     margin: auto;
-    width: calc(0.66 * (100% + 2px));
-    height: calc(0.66 * (100% + 2px));
+    width: calc(var(--icon) * (100% + 2px));
+    height: calc(var(--icon) * (100% + 2px));
     overflow: visible; // for the circle
     // A share of the square, where translate's own percentages are of the icon
-    translate: calc(var(--right) / 0.66) calc(var(--down) / 0.66);
+    translate: calc(var(--right) / var(--icon)) calc(var(--down) / var(--icon));
   }
 }
 

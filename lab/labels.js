@@ -18,7 +18,7 @@ const icon = (v) => `<svg class="icon" aria-hidden="true"><use href="#${{ r: 'wh
 
 // The current cycle, then the hard cases (all wheels, all arms, alternating, all rests), then ordinary ones.
 const ROWS = ['lr-lr----', 'rrrrrrrrr', 'lllllllll', 'rlrlrlrlr', '---------', 'r-l-r--l-', '-rl-rl-r-', 'l-r--l-rl'];
-const TODAY = 4; // always the middle of the current cycle, so there are days after it
+const todayAt = 4; // always the middle of the current cycle, so there are days after it
 const marks = ROWS.map((row) => [...row].map((m) => (m === '-' ? '' : m)));
 
 function render() {
@@ -26,8 +26,8 @@ function render() {
     const start = cycleStart(c);
     return `<div class="cycle"><h2>${range(start, add(start, CYCLE - 1))}</h2>` + row.map((v, i) => {
       const day = add(start, i);
-      return `<button class="d ${v} ${c === 0 && i === TODAY ? 'today' : ''}" data-at="${c},${i}" ` +
-        `${c === 0 && i > TODAY ? 'disabled' : ''}>${v ? icon(v) : ''}` +
+      return `<button class="d ${v} ${c === 0 && i === todayAt ? 'today' : ''}" data-at="${c},${i}" ` +
+        `${c === 0 && i > todayAt ? 'disabled' : ''}>${v ? icon(v) : ''}` +
         `<span class="label"><span class="weekday">${full(day).slice(0, 3)} </span>${toD(day).getUTCDate()}</span></button>`;
     }).join('') + '</div>';
   }).join('');
@@ -69,7 +69,8 @@ function apply() {
   const square = document.querySelector('.d').getBoundingClientRect().width;
   root.classList.toggle('number-only', square < values.switch);
   $('readout').textContent = `Square ${square.toFixed(1)}px · window ${innerWidth}px` +
-    (innerWidth <= 700 ? ' · too narrow: the app shows its phone layout here' : '');
+    (innerWidth <= 700 ? // $bp-mobile in _tokens.scss
+      ' · too narrow: the app shows its phone layout here' : '');
   history.replaceState(null, '', `?${new URLSearchParams(values)}`); // so a reload keeps them
 }
 $('controls').addEventListener('input', apply);
