@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { cycles, headings, iconsIn, loadApp, scrollToEnd, scrollToTop } from './app.js';
+import { cycles, day, headings, iconsIn, label, loadApp, scrollToEnd, scrollToTop } from './app.js';
 
 const firstDays = () => cycles().map((days) => days[0]);
 
@@ -78,12 +78,24 @@ describe('a cycle', () => {
     expect(headings()).toHaveLength(cycles().length);
   });
 
-  it('shows nothing but its heading and the icons of its marks', async () => {
+  it('shows only its heading, its days’ labels and the icons of its marks', async () => {
     await loadApp({ today: '2026-12-22', log: { '2026-12-19': 'l', '2026-12-20': 'r' } });
 
     const [current] = document.querySelectorAll('#grid .cycle');
 
-    expect(current.textContent).toBe('Dec 19 – 27, 2026');
+    // Rests and days after today have labels too
+    expect([...current.children].map((el) => el.textContent)).toEqual([
+      'Dec 19 – 27, 2026',
+      'Sat 19', 'Sun 20', 'Mon 21', 'Tue 22', 'Wed 23', 'Thu 24', 'Fri 25', 'Sat 26', 'Sun 27',
+    ]);
     expect(iconsIn(current)).toEqual(['arm', 'wheel']);
+  });
+
+  it('has each day announced once, its label and icon hidden from screen readers', async () => {
+    await loadApp({ today: '2026-12-22', log: { '2026-12-19': 'r' } });
+
+    expect(label('2026-12-19')).toBe('Sat, Dec 19, ride');
+    const shown = [...day('2026-12-19').children];
+    expect(shown.map((el) => el.getAttribute('aria-hidden'))).toEqual(['true', 'true']);
   });
 });
