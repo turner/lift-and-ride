@@ -12,7 +12,7 @@ npm run dev      # dev server with hot reload
 npm run build    # production build → dist/
 npm run preview  # serve dist/ locally
 npm test         # whole-app tests (Vitest + happy-dom)
-npm run lab      # icon-size lab, served to phones on the same network
+npm run lab      # the lab's pages, also served to phones on the same network
 npm run backfill -- <report.pdf>  # add past rides and lifts to the shared log
 ```
 
@@ -56,8 +56,13 @@ backfill/               the backfill program, run by hand; not part of the app o
   check-ins.js          reads the days in the gym's check-in report
   strava.js             reads the days with rides from Strava's API
   stop.js               the error that ends the program with a message
-lab/                    a page for trying icon sizes on a phone; not part of the app or its build
+lab/                    pages for trying things out; not part of the app or its build
+  icons.*               icon sizes on a phone
+  labels.*              day labels on a desktop
+  log.*                 reading and writing a private GitHub repo from a phone
 ```
+
+With `npm run lab` running, a lab page is at `http://localhost:4180/lab/<name>.html`.
 
 See `GLOSSARY.md` for terms and `docs/adr/` for decisions.
 
